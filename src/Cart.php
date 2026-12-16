@@ -1,6 +1,6 @@
 <?php
 /**
- * Product page choice, cart pricing and the checkout rules a renewal needs:
+ * Cart line data and the checkout rules a renewal needs:
  * an account, a saved card, and the Stripe card gateway only.
  *
  * @package BBSS
@@ -13,9 +13,7 @@ defined( 'ABSPATH' ) || exit;
 class Cart {
 
 	public function register() {
-		add_action( 'woocommerce_before_add_to_cart_button', array( $this, 'choice' ) );
-		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_item_data' ), 10, 2 );
-		add_action( 'woocommerce_before_calculate_totals', array( $this, 'apply_discount' ), 20 );
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'add_item_data' ), 10, 3 );
 		add_filter( 'woocommerce_get_item_data', array( $this, 'show_item_data' ), 10, 2 );
 		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'order_item_meta' ), 10, 3 );
 
@@ -27,78 +25,18 @@ class Cart {
 	}
 
 	/**
-	 * "Buy once" or "Subscribe and save" radios, for products set to choice.
-	 */
-	public function choice() {
-		global $product;
-		if ( ! $product instanceof \WC_Product || ! Product::is_subscription( $product ) ) {
-			return;
-		}
-		$s = Product::settings( $product );
-		if ( 'choice' !== $s['mode'] ) {
-			return;
-		}
-
-		$period = Product::period_label( $s['interval'], $s['interval_count'] );
-		$sub    = $s['discount'] > 0
-			/* translators: 1: discount percent, 2: billing period like "every month". */
-			? sprintf( __( 'Subscribe and save %1$s%%, billed %2$s', 'bb-stripe-subscriptions' ), wc_format_localized_decimal( $s['discount'] ), $period )
-			/* translators: %s: billing period like "every month". */
-			: sprintf( __( 'Subscribe, billed %s', 'bb-stripe-subscriptions' ), $period );
-
-		if ( $product->is_type( 'simple' ) && '' !== $product->get_price() ) {
-			$price = (float) wc_get_price_to_display( $product );
-			$sub  .= ': ' . wc_price( $price * ( 1 - $s['discount'] / 100 ) );
-			$once  = __( 'Buy once', 'bb-stripe-subscriptions' ) . ': ' . wc_price( $price );
-		} else {
-			$once = __( 'Buy once', 'bb-stripe-subscriptions' );
-		}
-		?>
-		<div class="bbss-choice" style="margin:0 0 1em">
-			<label style="display:block"><input type="radio" name="bbss_plan" value="once" checked> <?php echo wp_kses_post( $once ); ?></label>
-			<label style="display:block"><input type="radio" name="bbss_plan" value="subscribe"> <?php echo wp_kses_post( $sub ); ?></label>
-		</div>
-		<?php
-	}
-
-	/**
 	 * @param array $data
 	 * @param int   $product_id
+	 * @param int   $variation_id
 	 * @return array
 	 */
-	public function add_item_data( $data, $product_id ) {
-		if ( ! Product::is_subscription( $product_id ) ) {
+	public function add_item_data( $data, $product_id, $variation_id = 0 ) {
+		$id = $variation_id ? $variation_id : $product_id;
+		if ( ! Product::is_subscription( $id ) ) {
 			return $data;
 		}
-		$s = Product::settings( $product_id );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- add to cart has no nonce in WooCommerce.
-		$picked = isset( $_POST['bbss_plan'] ) ? sanitize_key( wp_unslash( $_POST['bbss_plan'] ) ) : '';
-		if ( 'only' === $s['mode'] || 'subscribe' === $picked ) {
-			$data['bbss'] = 1;
-		}
+		$data['bbss'] = 1;
 		return $data;
-	}
-
-	/**
-	 * Subscribe-and-save price for subscribed lines. Starts from the
-	 * catalog price each time, so recalculating never stacks the discount.
-	 *
-	 * @param \WC_Cart $cart
-	 */
-	public function apply_discount( $cart ) {
-		foreach ( $cart->get_cart() as $item ) {
-			if ( empty( $item['bbss'] ) ) {
-				continue;
-			}
-			$s = Product::settings( $item['data'] );
-			if ( 'choice' !== $s['mode'] || $s['discount'] <= 0 ) {
-				continue;
-			}
-			$fresh = wc_get_product( $item['data']->get_id() );
-			if ( $fresh && '' !== $fresh->get_price() ) {
-				$item['data']->set_price( (float) $fresh->get_price() * ( 1 - $s['discount'] / 100 ) );
-			}
-		}
 	}
 
 	/**
@@ -223,7 +161,18 @@ class Cart {
 		if ( $hide || 'manual' === Settings::mode() ) {
 			return $hide;
 		}
-		$id = $post ? $post->ID : get_the_ID();
-		return $id && Product::is_subscription( $id );
+		$product = wc_get_product( $post ? $post->ID : get_the_ID() );
+		if ( ! $product ) {
+			return false;
+		}
+		if ( $product->is_type( 'variable' ) ) {
+			foreach ( $product->get_children() as $child ) {
+				if ( Product::is_subscription( $child ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		return Product::is_subscription( $product );
 	}
 }
