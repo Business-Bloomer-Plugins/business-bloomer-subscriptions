@@ -84,7 +84,11 @@ class Account {
 			if ( $live && $ending ) {
 				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'resume', $sub['id'] ) ) . '">' . esc_html__( 'Resume', 'bb-stripe-subscriptions' ) . '</a>';
 			}
-			if ( $live ) {
+			$pay = Manual::is_manual( $sub ) ? Manual::pay_url( $sub ) : '';
+			if ( $pay ) {
+				$buttons[] = '<a class="button" href="' . esc_url( $pay ) . '">' . esc_html__( 'Pay now', 'bb-stripe-subscriptions' ) . '</a>';
+			}
+			if ( $live && ! Manual::is_manual( $sub ) ) {
 				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'card', $sub['id'] ) ) . '">' . esc_html__( 'Update card', 'bb-stripe-subscriptions' ) . '</a>';
 			}
 			echo '<tr>';
@@ -115,7 +119,7 @@ class Account {
 			exit;
 		}
 
-		if ( 'card' === $action ) {
+		if ( 'card' === $action && ! Manual::is_manual( $sub ) ) {
 			$portal = self::portal_url( $sub['customer'], $url );
 			if ( is_wp_error( $portal ) ) {
 				wc_add_notice( $portal->get_error_message(), 'error' );
@@ -144,6 +148,10 @@ class Account {
 	 * @return true|\WP_Error
 	 */
 	public static function set_cancel_at_period_end( array $sub, $cancel ) {
+		if ( Manual::is_manual( $sub ) ) {
+			Subscriptions::update( $sub['id'], array( 'cancel_at_period_end' => $cancel ? 'yes' : '' ) );
+			return true;
+		}
 		$stripe_sub = Stripe::request( 'POST', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ), array( 'cancel_at_period_end' => $cancel ? 'true' : 'false' ) );
 		if ( is_wp_error( $stripe_sub ) ) {
 			return $stripe_sub;

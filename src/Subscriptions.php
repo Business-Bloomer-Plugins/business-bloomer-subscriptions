@@ -18,7 +18,7 @@ class Subscriptions {
 	/**
 	 * Meta fields kept on every subscription post.
 	 */
-	const FIELDS = array( 'stripe_id', 'customer', 'order_id', 'item_id', 'product_id', 'variation_id', 'quantity', 'unit_amount', 'currency', 'interval', 'interval_count', 'status', 'period_end', 'cancel_at_period_end' );
+	const FIELDS = array( 'mode', 'stripe_id', 'customer', 'order_id', 'item_id', 'product_id', 'variation_id', 'quantity', 'unit_amount', 'currency', 'interval', 'interval_count', 'status', 'period_end', 'cancel_at_period_end' );
 
 	public function register() {
 		add_action( 'init', array( $this, 'post_type' ) );
@@ -197,6 +197,7 @@ class Subscriptions {
 			'incomplete'         => __( 'Incomplete', 'bb-stripe-subscriptions' ),
 			'incomplete_expired' => __( 'Expired', 'bb-stripe-subscriptions' ),
 			'paused'             => __( 'Paused', 'bb-stripe-subscriptions' ),
+			'pending'            => __( 'Awaiting payment', 'bb-stripe-subscriptions' ),
 		);
 		$label  = $labels[ $sub['status'] ] ?? ucfirst( (string) $sub['status'] );
 		if ( 'yes' === $sub['cancel_at_period_end'] && in_array( $sub['status'], array( 'trialing', 'active' ), true ) ) {
@@ -210,7 +211,7 @@ class Subscriptions {
 	 * @return bool
 	 */
 	public static function is_live( array $sub ) {
-		return in_array( $sub['status'], array( 'trialing', 'active', 'past_due' ), true );
+		return in_array( $sub['status'], array( 'trialing', 'active', 'past_due', 'pending' ), true );
 	}
 
 	/**

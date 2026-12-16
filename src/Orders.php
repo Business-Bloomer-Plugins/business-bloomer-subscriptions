@@ -74,6 +74,15 @@ class Orders {
 		$order->update_meta_data( '_bbss_started', time() );
 		$order->save_meta_data();
 
+		if ( 'manual' === Settings::mode() ) {
+			foreach ( $order->get_items() as $item ) {
+				if ( $item->get_meta( '_bbss' ) ) {
+					Manual::start_item( $order, $item );
+				}
+			}
+			return;
+		}
+
 		$intent_id = $order->get_meta( '_stripe_intent_id' );
 		if ( ! $intent_id ) {
 			$this->note( $order, __( 'it was not paid with Stripe, so there is no saved card to charge.', 'bb-stripe-subscriptions' ) );
@@ -166,6 +175,7 @@ class Orders {
 			array(
 				'title'          => $item->get_name(),
 				'user_id'        => $order->get_customer_id(),
+				'mode'           => 'automatic',
 				'stripe_id'      => $stripe_sub['id'],
 				'customer'       => $customer,
 				'order_id'       => $order->get_id(),
@@ -224,52 +234,14 @@ class Orders {
 			return 0;
 		}
 
-		$parent      = wc_get_order( $sub['order_id'] );
-		$parent_item = $parent ? $parent->get_item( (int) $sub['item_id'] ) : null;
-		if ( ! $parent || ! $parent_item ) {
+		$order = self::build_renewal_order( $sub );
+		if ( ! $order ) {
 			return 0;
 		}
-
-		$order = wc_create_order(
-			array(
-				'customer_id' => (int) $sub['user_id'],
-				'created_via' => 'bbss_renewal',
-			)
-		);
-		if ( is_wp_error( $order ) ) {
-			return 0;
-		}
-		$order->set_address( $parent->get_address( 'billing' ), 'billing' );
-		$order->set_address( $parent->get_address( 'shipping' ), 'shipping' );
-		$order->set_currency( $parent->get_currency() );
-		$order->set_prices_include_tax( $parent->get_prices_include_tax() );
-
-		$item = new \WC_Order_Item_Product();
-		$product = $parent_item->get_product();
-		if ( $product ) {
-			$item->set_product( $product );
-		}
-		$item->set_name( $parent_item->get_name() );
-		$item->set_quantity( $parent_item->get_quantity() );
-		$item->set_subtotal( $parent_item->get_subtotal() );
-		$item->set_total( $parent_item->get_subtotal() );
-		$taxes = $parent_item->get_taxes();
-		$item->set_taxes(
-			array(
-				'subtotal' => $taxes['subtotal'] ?? array(),
-				'total'    => $taxes['subtotal'] ?? array(),
-			)
-		);
-		foreach ( $parent_item->get_meta_data() as $meta ) {
-			$item->add_meta_data( $meta->key, $meta->value, true );
-		}
-		$order->add_item( $item );
-		$order->update_taxes();
-		$order->calculate_totals( false );
+		$parent = wc_get_order( $sub['order_id'] );
 
 		$order->set_payment_method( 'stripe' );
 		$order->set_payment_method_title( $parent->get_payment_method_title() );
-		$order->update_meta_data( '_bbss_subscription', $sub['id'] );
 		$order->update_meta_data( '_bbss_invoice', $invoice['id'] );
 		// Lets the Stripe plugin refund this renewal from the order screen.
 		if ( ! empty( $invoice['payment_intent'] ) ) {
@@ -309,5 +281,61 @@ class Orders {
 		do_action( 'bbss_renewal_paid', $sub['id'], $order, $invoice );
 
 		return $order->get_id();
+	}
+
+	/**
+	 * A new renewal order copying the subscribed line from the first order:
+	 * same customer, addresses, product, quantity, price and tax.
+	 *
+	 * @param array $sub Local subscription.
+	 * @return \WC_Order|null Unsaved changes are saved; status is pending.
+	 */
+	public static function build_renewal_order( array $sub ) {
+		$parent      = wc_get_order( $sub['order_id'] );
+		$parent_item = $parent ? $parent->get_item( (int) $sub['item_id'] ) : null;
+		if ( ! $parent || ! $parent_item ) {
+			return null;
+		}
+
+		$order = wc_create_order(
+			array(
+				'customer_id' => (int) $sub['user_id'],
+				'created_via' => 'bbss_renewal',
+			)
+		);
+		if ( is_wp_error( $order ) ) {
+			return null;
+		}
+		$order->set_address( $parent->get_address( 'billing' ), 'billing' );
+		$order->set_address( $parent->get_address( 'shipping' ), 'shipping' );
+		$order->set_currency( $parent->get_currency() );
+		$order->set_prices_include_tax( $parent->get_prices_include_tax() );
+
+		$item = new \WC_Order_Item_Product();
+		$product = $parent_item->get_product();
+		if ( $product ) {
+			$item->set_product( $product );
+		}
+		$item->set_name( $parent_item->get_name() );
+		$item->set_quantity( $parent_item->get_quantity() );
+		$item->set_subtotal( $parent_item->get_subtotal() );
+		$item->set_total( $parent_item->get_subtotal() );
+		$taxes = $parent_item->get_taxes();
+		$item->set_taxes(
+			array(
+				'subtotal' => $taxes['subtotal'] ?? array(),
+				'total'    => $taxes['subtotal'] ?? array(),
+			)
+		);
+		foreach ( $parent_item->get_meta_data() as $meta ) {
+			$item->add_meta_data( $meta->key, $meta->value, true );
+		}
+		$order->add_item( $item );
+		$order->update_taxes();
+		$order->calculate_totals( false );
+
+		$order->update_meta_data( '_bbss_subscription', $sub['id'] );
+		$order->save();
+		return $order;
 	}
 }

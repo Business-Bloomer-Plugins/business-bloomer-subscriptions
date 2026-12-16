@@ -55,6 +55,8 @@ add_action(
 		( new BBSS\Webhook() )->register();
 		( new BBSS\Account() )->register();
 		( new BBSS\Admin() )->register();
+		( new BBSS\Settings() )->register();
+		( new BBSS\Manual() )->register();
 	}
 );
 

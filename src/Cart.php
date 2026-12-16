@@ -179,7 +179,7 @@ class Cart {
 	 * @return bool
 	 */
 	public function force_save( $force, $order_id = null ) {
-		if ( $force ) {
+		if ( $force || 'manual' === Settings::mode() ) {
 			return $force;
 		}
 		$order = $order_id ? wc_get_order( $order_id ) : null;
@@ -197,7 +197,7 @@ class Cart {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return $gateways;
 		}
-		if ( ! self::cart_has_subscription() ) {
+		if ( 'manual' === Settings::mode() || ! self::cart_has_subscription() ) {
 			return $gateways;
 		}
 		return array_intersect_key( $gateways, array( 'stripe' => true ) );
@@ -211,7 +211,7 @@ class Cart {
 	 * @return array
 	 */
 	public function no_express_in_cart( $types ) {
-		return self::cart_has_subscription() ? array() : $types;
+		return 'automatic' === Settings::mode() && self::cart_has_subscription() ? array() : $types;
 	}
 
 	/**
@@ -220,7 +220,7 @@ class Cart {
 	 * @return bool
 	 */
 	public function no_express_on_product( $hide, $post = null ) {
-		if ( $hide ) {
+		if ( $hide || 'manual' === Settings::mode() ) {
 			return $hide;
 		}
 		$id = $post ? $post->ID : get_the_ID();

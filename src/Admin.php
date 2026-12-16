@@ -104,13 +104,14 @@ class Admin {
 			__( 'Next payment', 'bb-stripe-subscriptions' ) => $sub['period_end'] ? esc_html( wp_date( get_option( 'date_format' ), (int) $sub['period_end'] ) ) : '-',
 			__( 'Customer', 'bb-stripe-subscriptions' )     => $user ? esc_html( $user->display_name . ' (' . $user->user_email . ')' ) : '-',
 			__( 'First order', 'bb-stripe-subscriptions' )  => $order ? '<a href="' . esc_url( $order->get_edit_order_url() ) . '">#' . esc_html( $order->get_order_number() ) . '</a>' : '-',
-			__( 'Stripe', 'bb-stripe-subscriptions' )       => '<a href="' . esc_url( $stripe ) . '" target="_blank" rel="noopener">' . esc_html( $sub['stripe_id'] ) . '</a>',
+			__( 'Renewals', 'bb-stripe-subscriptions' )     => Manual::is_manual( $sub ) ? esc_html__( 'Manual: the customer pays each renewal order', 'bb-stripe-subscriptions' ) : esc_html__( 'Automatic: Stripe charges the saved card', 'bb-stripe-subscriptions' ),
+			__( 'Stripe', 'bb-stripe-subscriptions' )       => $sub['stripe_id'] ? '<a href="' . esc_url( $stripe ) . '" target="_blank" rel="noopener">' . esc_html( $sub['stripe_id'] ) . '</a>' : '-',
 		);
 		$links = array();
 		foreach ( $renewals as $r ) {
 			$links[] = '<a href="' . esc_url( $r->get_edit_order_url() ) . '">#' . esc_html( $r->get_order_number() ) . '</a> (' . wp_kses_post( wc_price( $r->get_total(), array( 'currency' => $r->get_currency() ) ) ) . ', ' . esc_html( wc_format_datetime( $r->get_date_created() ) ) . ')';
 		}
-		$rows[ __( 'Renewals', 'bb-stripe-subscriptions' ) ] = $links ? implode( '<br>', $links ) : '-';
+		$rows[ __( 'Renewal orders', 'bb-stripe-subscriptions' ) ] = $links ? implode( '<br>', $links ) : '-';
 
 		echo '<table class="form-table"><tbody>';
 		foreach ( $rows as $label => $value ) {
@@ -136,7 +137,7 @@ class Admin {
 		if ( ! $sub ) {
 			return;
 		}
-		$buttons = array( 'sync' => __( 'Refresh from Stripe', 'bb-stripe-subscriptions' ) );
+		$buttons = Manual::is_manual( $sub ) ? array() : array( 'sync' => __( 'Refresh from Stripe', 'bb-stripe-subscriptions' ) );
 		if ( Subscriptions::is_live( $sub ) ) {
 			if ( 'yes' === $sub['cancel_at_period_end'] ) {
 				$buttons['resume'] = __( 'Resume renewals', 'bb-stripe-subscriptions' );
@@ -170,7 +171,12 @@ class Admin {
 		} else {
 			$sub = Subscriptions::get( $id );
 			if ( $sub ) {
-				if ( 'sync' === $do ) {
+				if ( Manual::is_manual( $sub ) && 'cancel_now' === $do ) {
+					Manual::end( $sub );
+					$r = true;
+				} elseif ( Manual::is_manual( $sub ) && 'sync' === $do ) {
+					$r = true;
+				} elseif ( 'sync' === $do ) {
 					$r = Stripe::request( 'GET', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
 				} elseif ( 'cancel_now' === $do ) {
 					$r = Stripe::request( 'DELETE', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
@@ -201,6 +207,9 @@ class Admin {
 		if ( $msg ) {
 			delete_transient( 'bbss_admin_msg_' . get_current_user_id() );
 			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( $msg ) . '</p></div>';
+		}
+		if ( 'manual' === Settings::mode() ) {
+			return;
 		}
 		if ( ! Stripe::is_configured() ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Connect the WooCommerce Stripe plugin first: subscriptions use its account.', 'bb-stripe-subscriptions' ) . '</p></div>';
