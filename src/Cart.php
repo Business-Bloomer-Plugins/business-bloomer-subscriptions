@@ -18,6 +18,7 @@ class Cart {
 		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'order_item_meta' ), 10, 3 );
 
 		add_filter( 'woocommerce_checkout_registration_required', array( $this, 'require_account' ) );
+		add_filter( 'woocommerce_checkout_registration_enabled', array( $this, 'require_account' ) );
 		add_filter( 'wc_stripe_force_save_payment_method', array( $this, 'force_save' ), 10, 2 );
 		add_filter( 'woocommerce_available_payment_gateways', array( $this, 'only_stripe' ) );
 		add_filter( 'wc_stripe_payment_request_supported_types', array( $this, 'no_express_in_cart' ) );
@@ -102,7 +103,9 @@ class Cart {
 
 	/**
 	 * The Stripe plugin only saves a card for a logged-in customer, and a
-	 * renewal needs a saved card, so a subscription needs an account.
+	 * renewal needs a saved card, so a subscription needs an account. Used
+	 * for both "required" and "enabled": a store that has signup at
+	 * checkout turned off would otherwise tell guests to log in first.
 	 *
 	 * @param bool $required
 	 * @return bool
