@@ -26,7 +26,7 @@ class Product {
 	/**
 	 * @return array
 	 */
-	private static function periods() {
+	public static function periods() {
 		return array(
 			'day'   => __( 'Daily', 'bb-stripe-subscriptions' ),
 			'week'  => __( 'Weekly', 'bb-stripe-subscriptions' ),
@@ -136,7 +136,7 @@ class Product {
 	 * @param bool        $on
 	 * @param string      $interval
 	 */
-	private static function store( $product, $on, $interval ) {
+	public static function store( $product, $on, $interval ) {
 		$interval = sanitize_key( $interval );
 		$product->update_meta_data( '_bbss_subscription', $on ? 'yes' : 'no' );
 		$product->update_meta_data( '_bbss_interval', isset( self::periods()[ $interval ] ) ? $interval : 'month' );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Business Bloomer Stripe Subscriptions for WooCommerce
  * Description: Lean recurring payments for WooCommerce. Stripe charges the renewals; WooCommerce gets a paid renewal order each time.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Author: Business Bloomer
  * Author URI: https://www.businessbloomer.com
  * Text Domain: bb-stripe-subscriptions
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BBSS_VERSION', '0.1.0' );
+define( 'BBSS_VERSION', '0.2.0' );
 define( 'BBSS_FILE', __FILE__ );
 
 spl_autoload_register(
@@ -57,6 +57,7 @@ add_action(
 		( new BBSS\Admin() )->register();
 		( new BBSS\Settings() )->register();
 		( new BBSS\Manual() )->register();
+		( new BBSS\Abilities() )->register();
 	}
 );
 
