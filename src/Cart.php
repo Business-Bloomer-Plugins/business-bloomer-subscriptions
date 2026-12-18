@@ -20,6 +20,7 @@ class Cart {
 		add_filter( 'woocommerce_checkout_registration_required', array( $this, 'require_account' ) );
 		add_filter( 'woocommerce_checkout_registration_enabled', array( $this, 'require_account' ) );
 		add_filter( 'wc_stripe_force_save_payment_method', array( $this, 'force_save' ), 10, 2 );
+		add_filter( 'wc_stripe_is_adaptive_pricing_supported', array( $this, 'no_adaptive_pricing' ) );
 		add_filter( 'woocommerce_available_payment_gateways', array( $this, 'only_stripe' ) );
 		add_filter( 'wc_stripe_payment_request_supported_types', array( $this, 'no_express_in_cart' ) );
 		add_filter( 'wc_stripe_hide_payment_request_on_product_page', array( $this, 'no_express_on_product' ), 10, 2 );
@@ -125,6 +126,18 @@ class Cart {
 		}
 		$order = $order_id ? wc_get_order( $order_id ) : null;
 		return $order ? self::order_has_subscription( $order ) : self::cart_has_subscription();
+	}
+
+	/**
+	 * Adaptive Pricing (pay in the shopper's own currency) pays through a
+	 * Stripe Checkout Session, which never saves the card. The Stripe plugin
+	 * turns it off for WooCommerce Subscriptions; do the same here.
+	 *
+	 * @param bool $supported
+	 * @return bool
+	 */
+	public function no_adaptive_pricing( $supported ) {
+		return $supported && ( 'manual' === Settings::mode() || ! self::cart_has_subscription() );
 	}
 
 	/**
