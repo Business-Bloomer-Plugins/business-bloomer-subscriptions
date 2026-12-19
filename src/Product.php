@@ -28,10 +28,11 @@ class Product {
 	 */
 	public static function periods() {
 		return array(
-			'day'   => __( 'Daily', 'bb-stripe-subscriptions' ),
-			'week'  => __( 'Weekly', 'bb-stripe-subscriptions' ),
-			'month' => __( 'Monthly', 'bb-stripe-subscriptions' ),
-			'year'  => __( 'Yearly', 'bb-stripe-subscriptions' ),
+			'day'     => __( 'Daily', 'bb-stripe-subscriptions' ),
+			'week'    => __( 'Weekly', 'bb-stripe-subscriptions' ),
+			'month'   => __( 'Monthly', 'bb-stripe-subscriptions' ),
+			'quarter' => __( 'Every 3 months', 'bb-stripe-subscriptions' ),
+			'year'    => __( 'Yearly', 'bb-stripe-subscriptions' ),
 		);
 	}
 
@@ -62,7 +63,7 @@ class Product {
 			array(
 				'id'            => '_bbss_interval',
 				'label'         => __( 'Billing period', 'bb-stripe-subscriptions' ),
-				'value'         => self::settings( $product_object )['interval'],
+				'value'         => self::period( $product_object ),
 				'options'       => self::periods(),
 				'wrapper_class' => 'bbss-period-field show_if_simple',
 			)
@@ -97,7 +98,7 @@ class Product {
 				'id'            => 'bbss_interval_' . (int) $loop,
 				'name'          => 'bbss_interval[' . (int) $loop . ']',
 				'label'         => __( 'Billing period', 'bb-stripe-subscriptions' ),
-				'value'         => self::settings( $variation->ID )['interval'],
+				'value'         => self::period( $variation->ID ),
 				'options'       => self::periods(),
 				'wrapper_class' => 'bbss-period-field form-row form-row-full',
 			)
@@ -183,15 +184,28 @@ class Product {
 	}
 
 	/**
+	 * The billing period picked for a product, one of the periods() keys.
+	 *
+	 * @param \WC_Product|int $product
+	 * @return string
+	 */
+	public static function period( $product ) {
+		$source = self::settings_product( $product );
+		$period = $source ? (string) $source->get_meta( '_bbss_interval' ) : '';
+		return isset( self::periods()[ $period ] ) ? $period : 'month';
+	}
+
+	/**
+	 * The period as Stripe takes it: a quarter is 3 months.
+	 *
 	 * @param \WC_Product|int $product
 	 * @return array{interval:string,interval_count:int}
 	 */
 	public static function settings( $product ) {
-		$source   = self::settings_product( $product );
-		$interval = $source ? (string) $source->get_meta( '_bbss_interval' ) : '';
+		$period = self::period( $product );
 		return array(
-			'interval'       => isset( self::periods()[ $interval ] ) ? $interval : 'month',
-			'interval_count' => 1,
+			'interval'       => 'quarter' === $period ? 'month' : $period,
+			'interval_count' => 'quarter' === $period ? 3 : 1,
 		);
 	}
 

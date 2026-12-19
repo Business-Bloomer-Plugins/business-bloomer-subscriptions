@@ -219,7 +219,7 @@ class Abilities {
 		if ( ! $product->is_type( array( 'simple', 'variation' ) ) ) {
 			return new \WP_Error( 'bbss_type', __( 'Only simple products and variations can be subscriptions.', 'bb-stripe-subscriptions' ) );
 		}
-		Product::store( $product, (bool) $input['subscription'], $input['billing_period'] ?? Product::settings( $product )['interval'] );
+		Product::store( $product, (bool) $input['subscription'], $input['billing_period'] ?? Product::period( $product ) );
 		$product->save();
 
 		return array(
@@ -227,7 +227,7 @@ class Abilities {
 			'name'           => $product->get_name(),
 			'price'          => $product->get_price(),
 			'subscription'   => Product::is_subscription( $product ),
-			'billing_period' => Product::settings( $product )['interval'],
+			'billing_period' => Product::period( $product ),
 		);
 	}
 
