@@ -1,0 +1,71 @@
+=== Business Bloomer Stripe Subscriptions for WooCommerce ===
+Contributors: businessbloomer
+Tags: subscriptions, recurring payments, stripe, woocommerce, memberships
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Sell subscriptions in WooCommerce with the official Stripe plugin. Stripe charges the renewals, WooCommerce gets a paid renewal order each time.
+
+== Description ==
+
+Business Bloomer Stripe Subscriptions turns any simple product or variation into a subscription. The customer pays the first order at your normal checkout, the official WooCommerce Stripe plugin saves their card, and Stripe charges every renewal from then on. Each paid renewal becomes a WooCommerce order, so your reports, emails and stock work as usual.
+
+* Subscription checkbox on simple products and on each variation.
+* Billing period next to the price: daily, weekly, monthly, every 3 months or yearly.
+* Automatic renewals: Stripe charges the saved card and the plugin creates the paid renewal order.
+* Manual renewals: a pending renewal order and a pay link email, paid with any payment method. Unpaid after a number of days you choose, the subscription ends.
+* My Account: customers see their subscriptions, cancel, resume and update their card.
+* Admin list of subscriptions with status, next payment and actions, and a link to each subscription in your Stripe dashboard.
+* Guests can create an account at checkout when the cart has a subscription.
+* Works with High-Performance Order Storage (HPOS).
+* Ready for AI: abilities to set up subscription products, list and view subscriptions, change renewals and read or update settings.
+
+= Requirements =
+
+* WooCommerce.
+* The official WooCommerce Stripe Payment Gateway plugin, connected to your Stripe account. This plugin uses its API keys.
+
+== Installation ==
+
+1. Install and activate WooCommerce and the WooCommerce Stripe Payment Gateway, and connect Stripe.
+2. Install and activate this plugin.
+3. Go to WooCommerce > Settings > Products > Subscriptions and choose automatic or manual renewals.
+4. For automatic renewals, open the Subscriptions screen and click "Create it in Stripe" to set up the webhook.
+5. Edit a product, tick Subscription and pick the billing period.
+
+== Frequently Asked Questions ==
+
+= Do I need Stripe Billing? =
+
+Automatic renewals use Stripe subscriptions, which are part of Stripe Billing. Stripe charges its own fee for them. Manual renewals do not use Stripe Billing and work with any payment method.
+
+= Does it work with WooPayments? =
+
+No. Automatic renewals need the official WooCommerce Stripe Payment Gateway plugin.
+
+= What happens if I deactivate the plugin? =
+
+Existing subscriptions stay in Stripe and keep charging. Cancel them in your Stripe dashboard if you want them to stop.
+
+== External services ==
+
+This plugin connects to the Stripe API (api.stripe.com) to run automatic renewals. It uses the secret key saved by the WooCommerce Stripe Payment Gateway plugin.
+
+* When the first order of a subscription is paid, it sends the Stripe customer ID, the saved payment method ID, the product name and ID, the price, currency and billing period, to create the subscription in Stripe.
+* When the customer or the store owner cancels or resumes a subscription, it sends the change to Stripe.
+* When the customer updates their card, the plugin opens Stripe's secure billing page for that customer, so the card details go to Stripe and never through your site.
+* When you click to create the webhook, it sends your site's webhook URL to Stripe. Stripe then sends renewal events (paid and failed invoices, subscription changes) to that URL on your site.
+
+Nothing is sent to Stripe for manual renewals.
+
+Stripe terms: https://stripe.com/legal/ssa
+Stripe privacy policy: https://stripe.com/privacy
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.

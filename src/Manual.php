@@ -69,7 +69,7 @@ class Manual {
 		$order->add_order_note(
 			sprintf(
 				/* translators: 1: subscription link, 2: date. */
-				__( 'Subscription %1$s started (manual renewals). The first renewal order is created on %2$s.', 'bb-stripe-subscriptions' ),
+				__( 'Subscription %1$s started (manual renewals). The first renewal order is created on %2$s.', 'business-bloomer-stripe-subscriptions' ),
 				'<a href="' . esc_url( get_edit_post_link( $id, 'url' ) ) . '">#' . $id . '</a>',
 				wp_date( get_option( 'date_format' ), $next )
 			)
@@ -123,7 +123,7 @@ class Manual {
 		$order->add_order_note(
 			sprintf(
 				/* translators: %s: subscription link. */
-				__( 'Renewal for subscription %s, waiting for the customer to pay.', 'bb-stripe-subscriptions' ),
+				__( 'Renewal for subscription %s, waiting for the customer to pay.', 'business-bloomer-stripe-subscriptions' ),
 				'<a href="' . esc_url( get_edit_post_link( $sub['id'], 'url' ) ) . '">#' . $sub['id'] . '</a>'
 			)
 		);
@@ -196,7 +196,7 @@ class Manual {
 		if ( ! $sub || ! $order || $order->is_paid() || 'pending' !== $sub['status'] ) {
 			return;
 		}
-		$order->update_status( 'cancelled', __( 'Renewal not paid in time; subscription ended.', 'bb-stripe-subscriptions' ) );
+		$order->update_status( 'cancelled', __( 'Renewal not paid in time; subscription ended.', 'business-bloomer-stripe-subscriptions' ) );
 		self::end( $sub );
 	}
 

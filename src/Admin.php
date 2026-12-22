@@ -29,12 +29,12 @@ class Admin {
 	public function columns( $cols ) {
 		return array(
 			'cb'            => $cols['cb'],
-			'title'         => __( 'Subscription', 'bb-stripe-subscriptions' ),
-			'bbss_customer' => __( 'Customer', 'bb-stripe-subscriptions' ),
-			'bbss_status'   => __( 'Status', 'bb-stripe-subscriptions' ),
-			'bbss_price'    => __( 'Price', 'bb-stripe-subscriptions' ),
-			'bbss_next'     => __( 'Next payment', 'bb-stripe-subscriptions' ),
-			'bbss_order'    => __( 'First order', 'bb-stripe-subscriptions' ),
+			'title'         => __( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
+			'bbss_customer' => __( 'Customer', 'business-bloomer-stripe-subscriptions' ),
+			'bbss_status'   => __( 'Status', 'business-bloomer-stripe-subscriptions' ),
+			'bbss_price'    => __( 'Price', 'business-bloomer-stripe-subscriptions' ),
+			'bbss_next'     => __( 'Next payment', 'business-bloomer-stripe-subscriptions' ),
+			'bbss_order'    => __( 'First order', 'business-bloomer-stripe-subscriptions' ),
 		);
 	}
 
@@ -77,13 +77,13 @@ class Admin {
 		if ( Subscriptions::POST_TYPE !== $post->post_type ) {
 			return $actions;
 		}
-		return array( 'edit' => '<a href="' . esc_url( get_edit_post_link( $post->ID ) ) . '">' . esc_html__( 'View', 'bb-stripe-subscriptions' ) . '</a>' );
+		return array( 'edit' => '<a href="' . esc_url( get_edit_post_link( $post->ID ) ) . '">' . esc_html__( 'View', 'business-bloomer-stripe-subscriptions' ) . '</a>' );
 	}
 
 	public function boxes() {
 		remove_meta_box( 'submitdiv', Subscriptions::POST_TYPE, 'side' );
-		add_meta_box( 'bbss_details', __( 'Details', 'bb-stripe-subscriptions' ), array( $this, 'details_box' ), Subscriptions::POST_TYPE, 'normal' );
-		add_meta_box( 'bbss_actions', __( 'Actions', 'bb-stripe-subscriptions' ), array( $this, 'actions_box' ), Subscriptions::POST_TYPE, 'side' );
+		add_meta_box( 'bbss_details', __( 'Details', 'business-bloomer-stripe-subscriptions' ), array( $this, 'details_box' ), Subscriptions::POST_TYPE, 'normal' );
+		add_meta_box( 'bbss_actions', __( 'Actions', 'business-bloomer-stripe-subscriptions' ), array( $this, 'actions_box' ), Subscriptions::POST_TYPE, 'side' );
 	}
 
 	/**
@@ -99,19 +99,19 @@ class Admin {
 		$stripe   = 'https://dashboard.stripe.com/' . ( Stripe::is_live_mode() ? '' : 'test/' ) . 'subscriptions/' . rawurlencode( $sub['stripe_id'] );
 		$user     = get_userdata( $sub['user_id'] );
 		$rows     = array(
-			__( 'Status', 'bb-stripe-subscriptions' )       => esc_html( Subscriptions::status_label( $sub ) ),
-			__( 'Price', 'bb-stripe-subscriptions' )        => wp_kses_post( Subscriptions::amount_label( $sub ) ),
-			__( 'Next payment', 'bb-stripe-subscriptions' ) => $sub['period_end'] ? esc_html( wp_date( get_option( 'date_format' ), (int) $sub['period_end'] ) ) : '-',
-			__( 'Customer', 'bb-stripe-subscriptions' )     => $user ? esc_html( $user->display_name . ' (' . $user->user_email . ')' ) : '-',
-			__( 'First order', 'bb-stripe-subscriptions' )  => $order ? '<a href="' . esc_url( $order->get_edit_order_url() ) . '">#' . esc_html( $order->get_order_number() ) . '</a>' : '-',
-			__( 'Renewals', 'bb-stripe-subscriptions' )     => Manual::is_manual( $sub ) ? esc_html__( 'Manual: the customer pays each renewal order', 'bb-stripe-subscriptions' ) : esc_html__( 'Automatic: Stripe charges the saved card', 'bb-stripe-subscriptions' ),
-			__( 'Stripe', 'bb-stripe-subscriptions' )       => $sub['stripe_id'] ? '<a href="' . esc_url( $stripe ) . '" target="_blank" rel="noopener">' . esc_html( $sub['stripe_id'] ) . '</a>' : '-',
+			__( 'Status', 'business-bloomer-stripe-subscriptions' )       => esc_html( Subscriptions::status_label( $sub ) ),
+			__( 'Price', 'business-bloomer-stripe-subscriptions' )        => wp_kses_post( Subscriptions::amount_label( $sub ) ),
+			__( 'Next payment', 'business-bloomer-stripe-subscriptions' ) => $sub['period_end'] ? esc_html( wp_date( get_option( 'date_format' ), (int) $sub['period_end'] ) ) : '-',
+			__( 'Customer', 'business-bloomer-stripe-subscriptions' )     => $user ? esc_html( $user->display_name . ' (' . $user->user_email . ')' ) : '-',
+			__( 'First order', 'business-bloomer-stripe-subscriptions' )  => $order ? '<a href="' . esc_url( $order->get_edit_order_url() ) . '">#' . esc_html( $order->get_order_number() ) . '</a>' : '-',
+			__( 'Renewals', 'business-bloomer-stripe-subscriptions' )     => Manual::is_manual( $sub ) ? esc_html__( 'Manual: the customer pays each renewal order', 'business-bloomer-stripe-subscriptions' ) : esc_html__( 'Automatic: Stripe charges the saved card', 'business-bloomer-stripe-subscriptions' ),
+			__( 'Stripe', 'business-bloomer-stripe-subscriptions' )       => $sub['stripe_id'] ? '<a href="' . esc_url( $stripe ) . '" target="_blank" rel="noopener">' . esc_html( $sub['stripe_id'] ) . '</a>' : '-',
 		);
 		$links = array();
 		foreach ( $renewals as $r ) {
 			$links[] = '<a href="' . esc_url( $r->get_edit_order_url() ) . '">#' . esc_html( $r->get_order_number() ) . '</a> (' . wp_kses_post( wc_price( $r->get_total(), array( 'currency' => $r->get_currency() ) ) ) . ', ' . esc_html( wc_format_datetime( $r->get_date_created() ) ) . ')';
 		}
-		$rows[ __( 'Renewal orders', 'bb-stripe-subscriptions' ) ] = $links ? implode( '<br>', $links ) : '-';
+		$rows[ __( 'Renewal orders', 'business-bloomer-stripe-subscriptions' ) ] = $links ? implode( '<br>', $links ) : '-';
 
 		echo '<table class="form-table"><tbody>';
 		foreach ( $rows as $label => $value ) {
@@ -137,17 +137,17 @@ class Admin {
 		if ( ! $sub ) {
 			return;
 		}
-		$buttons = Manual::is_manual( $sub ) ? array() : array( 'sync' => __( 'Refresh from Stripe', 'bb-stripe-subscriptions' ) );
+		$buttons = Manual::is_manual( $sub ) ? array() : array( 'sync' => __( 'Refresh from Stripe', 'business-bloomer-stripe-subscriptions' ) );
 		if ( Subscriptions::is_live( $sub ) ) {
 			if ( 'yes' === $sub['cancel_at_period_end'] ) {
-				$buttons['resume'] = __( 'Resume renewals', 'bb-stripe-subscriptions' );
+				$buttons['resume'] = __( 'Resume renewals', 'business-bloomer-stripe-subscriptions' );
 			} else {
-				$buttons['cancel_end'] = __( 'Cancel at period end', 'bb-stripe-subscriptions' );
+				$buttons['cancel_end'] = __( 'Cancel at period end', 'business-bloomer-stripe-subscriptions' );
 			}
-			$buttons['cancel_now'] = __( 'Cancel now', 'bb-stripe-subscriptions' );
+			$buttons['cancel_now'] = __( 'Cancel now', 'business-bloomer-stripe-subscriptions' );
 		}
 		foreach ( $buttons as $do => $label ) {
-			$confirm = 'cancel_now' === $do ? ' onclick="return confirm(\'' . esc_js( __( 'Cancel now? No refund is made, and renewals stop right away.', 'bb-stripe-subscriptions' ) ) . '\')"' : '';
+			$confirm = 'cancel_now' === $do ? ' onclick="return confirm(\'' . esc_js( __( 'Cancel now? No refund is made, and renewals stop right away.', 'business-bloomer-stripe-subscriptions' ) ) . '\')"' : '';
 			echo '<p><a class="button' . ( 'cancel_now' === $do ? ' button-link-delete' : '' ) . '" href="' . esc_url( self::action_url( $do, $post->ID ) ) . '"' . $confirm . '>' . esc_html( $label ) . '</a></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $confirm is built with esc_js.
 		}
 	}
@@ -156,7 +156,7 @@ class Admin {
 		$do = isset( $_REQUEST['do'] ) ? sanitize_key( wp_unslash( $_REQUEST['do'] ) ) : '';
 		check_admin_referer( 'bbss_admin_' . $do );
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'bb-stripe-subscriptions' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'business-bloomer-stripe-subscriptions' ) );
 		}
 		$id   = isset( $_REQUEST['id'] ) ? absint( $_REQUEST['id'] ) : 0;
 		$back = $id ? get_edit_post_link( $id, 'url' ) : admin_url( 'edit.php?post_type=' . Subscriptions::POST_TYPE );
@@ -164,10 +164,10 @@ class Admin {
 
 		if ( 'webhook' === $do ) {
 			$r   = Webhook::create_endpoint();
-			$msg = is_wp_error( $r ) ? $r->get_error_message() : __( 'Stripe webhook created.', 'bb-stripe-subscriptions' );
+			$msg = is_wp_error( $r ) ? $r->get_error_message() : __( 'Stripe webhook created.', 'business-bloomer-stripe-subscriptions' );
 		} elseif ( 'secret' === $do && isset( $_REQUEST['secret'] ) ) {
 			update_option( Webhook::secret_option(), sanitize_text_field( wp_unslash( $_REQUEST['secret'] ) ), false );
-			$msg = __( 'Webhook secret saved.', 'bb-stripe-subscriptions' );
+			$msg = __( 'Webhook secret saved.', 'business-bloomer-stripe-subscriptions' );
 		} else {
 			$sub = Subscriptions::get( $id );
 			if ( $sub ) {
@@ -186,7 +186,7 @@ class Admin {
 				if ( is_array( $r ) ) {
 					Subscriptions::sync( $sub['id'], $r );
 				}
-				$msg = is_wp_error( $r ) ? $r->get_error_message() : __( 'Done.', 'bb-stripe-subscriptions' );
+				$msg = is_wp_error( $r ) ? $r->get_error_message() : __( 'Done.', 'business-bloomer-stripe-subscriptions' );
 			}
 		}
 		set_transient( 'bbss_admin_msg_' . get_current_user_id(), $msg, 60 );
@@ -212,7 +212,7 @@ class Admin {
 			return;
 		}
 		if ( ! Stripe::is_configured() ) {
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'Connect the WooCommerce Stripe plugin first: subscriptions use its account.', 'bb-stripe-subscriptions' ) . '</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Connect the WooCommerce Stripe plugin first: subscriptions use its account.', 'business-bloomer-stripe-subscriptions' ) . '</p></div>';
 			return;
 		}
 		if ( get_option( Webhook::secret_option() ) ) {
@@ -220,15 +220,15 @@ class Admin {
 		}
 		?>
 		<div class="notice notice-warning"><p>
-			<?php esc_html_e( 'Renewals need a Stripe webhook, so Stripe can tell this site when a payment happens.', 'bb-stripe-subscriptions' ); ?>
-			<a class="button button-primary" href="<?php echo esc_url( self::action_url( 'webhook' ) ); ?>"><?php esc_html_e( 'Create it in Stripe', 'bb-stripe-subscriptions' ); ?></a>
+			<?php esc_html_e( 'Renewals need a Stripe webhook, so Stripe can tell this site when a payment happens.', 'business-bloomer-stripe-subscriptions' ); ?>
+			<a class="button button-primary" href="<?php echo esc_url( self::action_url( 'webhook' ) ); ?>"><?php esc_html_e( 'Create it in Stripe', 'business-bloomer-stripe-subscriptions' ); ?></a>
 		</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><p>
-			<?php esc_html_e( 'Or add it yourself in Stripe and paste its signing secret:', 'bb-stripe-subscriptions' ); ?>
+			<?php esc_html_e( 'Or add it yourself in Stripe and paste its signing secret:', 'business-bloomer-stripe-subscriptions' ); ?>
 			<code><?php echo esc_html( Webhook::url() ); ?></code>
 			<input type="hidden" name="action" value="bbss_admin"><input type="hidden" name="do" value="secret">
 			<?php wp_nonce_field( 'bbss_admin_secret', '_wpnonce', false ); ?>
-			<input type="text" name="secret" placeholder="whsec_..." size="30"> <button class="button"><?php esc_html_e( 'Save', 'bb-stripe-subscriptions' ); ?></button>
+			<input type="text" name="secret" placeholder="whsec_..." size="30"> <button class="button"><?php esc_html_e( 'Save', 'business-bloomer-stripe-subscriptions' ); ?></button>
 		</p></form></div>
 		<?php
 	}

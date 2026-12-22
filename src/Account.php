@@ -47,7 +47,7 @@ class Account {
 		foreach ( $items as $key => $label ) {
 			$new[ $key ] = $label;
 			if ( 'orders' === $key ) {
-				$new[ self::ENDPOINT ] = __( 'Subscriptions', 'bb-stripe-subscriptions' );
+				$new[ self::ENDPOINT ] = __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' );
 			}
 		}
 		return $new;
@@ -65,11 +65,11 @@ class Account {
 	public function render() {
 		$subs = Subscriptions::for_user( get_current_user_id() );
 		if ( ! $subs ) {
-			echo '<p>' . esc_html__( 'You have no subscriptions.', 'bb-stripe-subscriptions' ) . '</p>';
+			echo '<p>' . esc_html__( 'You have no subscriptions.', 'business-bloomer-stripe-subscriptions' ) . '</p>';
 			return;
 		}
 		echo '<table class="shop_table shop_table_responsive bbss-subscriptions"><thead><tr>';
-		foreach ( array( __( 'Subscription', 'bb-stripe-subscriptions' ), __( 'Status', 'bb-stripe-subscriptions' ), __( 'Price', 'bb-stripe-subscriptions' ), __( 'Next payment', 'bb-stripe-subscriptions' ), '' ) as $h ) {
+		foreach ( array( __( 'Subscription', 'business-bloomer-stripe-subscriptions' ), __( 'Status', 'business-bloomer-stripe-subscriptions' ), __( 'Price', 'business-bloomer-stripe-subscriptions' ), __( 'Next payment', 'business-bloomer-stripe-subscriptions' ), '' ) as $h ) {
 			echo '<th>' . esc_html( $h ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -79,23 +79,23 @@ class Account {
 			$date    = $sub['period_end'] ? wp_date( get_option( 'date_format' ), (int) $sub['period_end'] ) : '';
 			$buttons = array();
 			if ( $live && ! $ending ) {
-				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'cancel', $sub['id'] ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Stop renewing? You keep access until the end of the period you paid for.', 'bb-stripe-subscriptions' ) ) . '\')">' . esc_html__( 'Cancel', 'bb-stripe-subscriptions' ) . '</a>';
+				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'cancel', $sub['id'] ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Stop renewing? You keep access until the end of the period you paid for.', 'business-bloomer-stripe-subscriptions' ) ) . '\')">' . esc_html__( 'Cancel', 'business-bloomer-stripe-subscriptions' ) . '</a>';
 			}
 			if ( $live && $ending ) {
-				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'resume', $sub['id'] ) ) . '">' . esc_html__( 'Resume', 'bb-stripe-subscriptions' ) . '</a>';
+				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'resume', $sub['id'] ) ) . '">' . esc_html__( 'Resume', 'business-bloomer-stripe-subscriptions' ) . '</a>';
 			}
 			$pay = Manual::is_manual( $sub ) ? Manual::pay_url( $sub ) : '';
 			if ( $pay ) {
-				$buttons[] = '<a class="button" href="' . esc_url( $pay ) . '">' . esc_html__( 'Pay now', 'bb-stripe-subscriptions' ) . '</a>';
+				$buttons[] = '<a class="button" href="' . esc_url( $pay ) . '">' . esc_html__( 'Pay now', 'business-bloomer-stripe-subscriptions' ) . '</a>';
 			}
 			if ( $live && ! Manual::is_manual( $sub ) ) {
-				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'card', $sub['id'] ) ) . '">' . esc_html__( 'Update card', 'bb-stripe-subscriptions' ) . '</a>';
+				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'card', $sub['id'] ) ) . '">' . esc_html__( 'Update card', 'business-bloomer-stripe-subscriptions' ) . '</a>';
 			}
 			echo '<tr>';
-			echo '<td data-title="' . esc_attr__( 'Subscription', 'bb-stripe-subscriptions' ) . '">' . esc_html( $sub['title'] ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Status', 'bb-stripe-subscriptions' ) . '">' . esc_html( Subscriptions::status_label( $sub ) ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Price', 'bb-stripe-subscriptions' ) . '">' . wp_kses_post( Subscriptions::amount_label( $sub ) ) . '</td>';
-			echo '<td data-title="' . esc_attr__( 'Next payment', 'bb-stripe-subscriptions' ) . '">' . esc_html( $live && ! $ending ? $date : ( $ending && $live ? sprintf( /* translators: %s: date. */ __( 'Ends %s', 'bb-stripe-subscriptions' ), $date ) : '-' ) ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Subscription', 'business-bloomer-stripe-subscriptions' ) . '">' . esc_html( $sub['title'] ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Status', 'business-bloomer-stripe-subscriptions' ) . '">' . esc_html( Subscriptions::status_label( $sub ) ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Price', 'business-bloomer-stripe-subscriptions' ) . '">' . wp_kses_post( Subscriptions::amount_label( $sub ) ) . '</td>';
+			echo '<td data-title="' . esc_attr__( 'Next payment', 'business-bloomer-stripe-subscriptions' ) . '">' . esc_html( $live && ! $ending ? $date : ( $ending && $live ? sprintf( /* translators: %s: date. */ __( 'Ends %s', 'business-bloomer-stripe-subscriptions' ), $date ) : '-' ) ) . '</td>';
 			echo '<td>' . implode( ' ', $buttons ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
 			echo '</tr>';
 		}
@@ -135,7 +135,7 @@ class Account {
 			if ( is_wp_error( $result ) ) {
 				wc_add_notice( $result->get_error_message(), 'error' );
 			} else {
-				wc_add_notice( 'cancel' === $action ? __( 'Your subscription will not renew.', 'bb-stripe-subscriptions' ) : __( 'Your subscription will renew again.', 'bb-stripe-subscriptions' ) );
+				wc_add_notice( 'cancel' === $action ? __( 'Your subscription will not renew.', 'business-bloomer-stripe-subscriptions' ) : __( 'Your subscription will renew again.', 'business-bloomer-stripe-subscriptions' ) );
 			}
 		}
 		wp_safe_redirect( $url );
@@ -162,9 +162,9 @@ class Account {
 			$order->add_order_note(
 				$cancel
 					/* translators: %d: subscription id. */
-					? sprintf( __( 'Subscription #%d set to end at the end of the paid period.', 'bb-stripe-subscriptions' ), $sub['id'] )
+					? sprintf( __( 'Subscription #%d set to end at the end of the paid period.', 'business-bloomer-stripe-subscriptions' ), $sub['id'] )
 					/* translators: %d: subscription id. */
-					: sprintf( __( 'Subscription #%d resumed.', 'bb-stripe-subscriptions' ), $sub['id'] )
+					: sprintf( __( 'Subscription #%d resumed.', 'business-bloomer-stripe-subscriptions' ), $sub['id'] )
 			);
 		}
 		return true;

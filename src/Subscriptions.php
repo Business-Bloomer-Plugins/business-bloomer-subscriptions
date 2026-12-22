@@ -29,10 +29,10 @@ class Subscriptions {
 			self::POST_TYPE,
 			array(
 				'labels'          => array(
-					'name'          => __( 'Subscriptions', 'bb-stripe-subscriptions' ),
-					'singular_name' => __( 'Subscription', 'bb-stripe-subscriptions' ),
-					'edit_item'     => __( 'Subscription', 'bb-stripe-subscriptions' ),
-					'not_found'     => __( 'No subscriptions yet.', 'bb-stripe-subscriptions' ),
+					'name'          => __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' ),
+					'singular_name' => __( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
+					'edit_item'     => __( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
+					'not_found'     => __( 'No subscriptions yet.', 'business-bloomer-stripe-subscriptions' ),
 				),
 				'public'          => false,
 				'show_ui'         => true,
@@ -189,19 +189,19 @@ class Subscriptions {
 	 */
 	public static function status_label( array $sub ) {
 		$labels = array(
-			'trialing'           => __( 'Active', 'bb-stripe-subscriptions' ),
-			'active'             => __( 'Active', 'bb-stripe-subscriptions' ),
-			'past_due'           => __( 'Payment failed', 'bb-stripe-subscriptions' ),
-			'unpaid'             => __( 'Unpaid', 'bb-stripe-subscriptions' ),
-			'canceled'           => __( 'Cancelled', 'bb-stripe-subscriptions' ),
-			'incomplete'         => __( 'Incomplete', 'bb-stripe-subscriptions' ),
-			'incomplete_expired' => __( 'Expired', 'bb-stripe-subscriptions' ),
-			'paused'             => __( 'Paused', 'bb-stripe-subscriptions' ),
-			'pending'            => __( 'Awaiting payment', 'bb-stripe-subscriptions' ),
+			'trialing'           => __( 'Active', 'business-bloomer-stripe-subscriptions' ),
+			'active'             => __( 'Active', 'business-bloomer-stripe-subscriptions' ),
+			'past_due'           => __( 'Payment failed', 'business-bloomer-stripe-subscriptions' ),
+			'unpaid'             => __( 'Unpaid', 'business-bloomer-stripe-subscriptions' ),
+			'canceled'           => __( 'Cancelled', 'business-bloomer-stripe-subscriptions' ),
+			'incomplete'         => __( 'Incomplete', 'business-bloomer-stripe-subscriptions' ),
+			'incomplete_expired' => __( 'Expired', 'business-bloomer-stripe-subscriptions' ),
+			'paused'             => __( 'Paused', 'business-bloomer-stripe-subscriptions' ),
+			'pending'            => __( 'Awaiting payment', 'business-bloomer-stripe-subscriptions' ),
 		);
 		$label  = $labels[ $sub['status'] ] ?? ucfirst( (string) $sub['status'] );
 		if ( 'yes' === $sub['cancel_at_period_end'] && in_array( $sub['status'], array( 'trialing', 'active' ), true ) ) {
-			$label = __( 'Ends at period end', 'bb-stripe-subscriptions' );
+			$label = __( 'Ends at period end', 'business-bloomer-stripe-subscriptions' );
 		}
 		return $label;
 	}

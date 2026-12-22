@@ -28,11 +28,11 @@ class Product {
 	 */
 	public static function periods() {
 		return array(
-			'day'     => __( 'Daily', 'bb-stripe-subscriptions' ),
-			'week'    => __( 'Weekly', 'bb-stripe-subscriptions' ),
-			'month'   => __( 'Monthly', 'bb-stripe-subscriptions' ),
-			'quarter' => __( 'Every 3 months', 'bb-stripe-subscriptions' ),
-			'year'    => __( 'Yearly', 'bb-stripe-subscriptions' ),
+			'day'     => __( 'Daily', 'business-bloomer-stripe-subscriptions' ),
+			'week'    => __( 'Weekly', 'business-bloomer-stripe-subscriptions' ),
+			'month'   => __( 'Monthly', 'business-bloomer-stripe-subscriptions' ),
+			'quarter' => __( 'Every 3 months', 'business-bloomer-stripe-subscriptions' ),
+			'year'    => __( 'Yearly', 'business-bloomer-stripe-subscriptions' ),
 		);
 	}
 
@@ -47,8 +47,8 @@ class Product {
 		$options['bbss_subscription'] = array(
 			'id'            => '_bbss_subscription',
 			'wrapper_class' => 'show_if_simple',
-			'label'         => __( 'Subscription', 'bb-stripe-subscriptions' ),
-			'description'   => __( 'Charge this product again on a schedule.', 'bb-stripe-subscriptions' ),
+			'label'         => __( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
+			'description'   => __( 'Charge this product again on a schedule.', 'business-bloomer-stripe-subscriptions' ),
 			'default'       => 'no',
 		);
 		return $options;
@@ -62,7 +62,7 @@ class Product {
 		woocommerce_wp_select(
 			array(
 				'id'            => '_bbss_interval',
-				'label'         => __( 'Billing period', 'bb-stripe-subscriptions' ),
+				'label'         => __( 'Billing period', 'business-bloomer-stripe-subscriptions' ),
 				'value'         => self::period( $product_object ),
 				'options'       => self::periods(),
 				'wrapper_class' => 'bbss-period-field show_if_simple',
@@ -78,8 +78,8 @@ class Product {
 	public function variation_checkbox( $loop, $data, $variation ) {
 		printf(
 			'<label class="tips" data-tip="%1$s">%2$s <input type="checkbox" class="checkbox bbss-variation-toggle" name="bbss_subscription[%3$d]" %4$s /></label>',
-			esc_attr__( 'Charge this variation again on a schedule.', 'bb-stripe-subscriptions' ),
-			esc_html__( 'Subscription', 'bb-stripe-subscriptions' ),
+			esc_attr__( 'Charge this variation again on a schedule.', 'business-bloomer-stripe-subscriptions' ),
+			esc_html__( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
 			(int) $loop,
 			checked( 'yes', get_post_meta( $variation->ID, '_bbss_subscription', true ), false )
 		);
@@ -97,7 +97,7 @@ class Product {
 			array(
 				'id'            => 'bbss_interval_' . (int) $loop,
 				'name'          => 'bbss_interval[' . (int) $loop . ']',
-				'label'         => __( 'Billing period', 'bb-stripe-subscriptions' ),
+				'label'         => __( 'Billing period', 'business-bloomer-stripe-subscriptions' ),
 				'value'         => self::period( $variation->ID ),
 				'options'       => self::periods(),
 				'wrapper_class' => 'bbss-period-field form-row form-row-full',
@@ -220,13 +220,13 @@ class Product {
 		$count = max( 1, (int) $count );
 		$names = array(
 			/* translators: %d: number of days. */
-			'day'   => _n( 'every day', 'every %d days', $count, 'bb-stripe-subscriptions' ),
+			'day'   => _n( 'every day', 'every %d days', $count, 'business-bloomer-stripe-subscriptions' ),
 			/* translators: %d: number of weeks. */
-			'week'  => _n( 'every week', 'every %d weeks', $count, 'bb-stripe-subscriptions' ),
+			'week'  => _n( 'every week', 'every %d weeks', $count, 'business-bloomer-stripe-subscriptions' ),
 			/* translators: %d: number of months. */
-			'month' => _n( 'every month', 'every %d months', $count, 'bb-stripe-subscriptions' ),
+			'month' => _n( 'every month', 'every %d months', $count, 'business-bloomer-stripe-subscriptions' ),
 			/* translators: %d: number of years. */
-			'year'  => _n( 'every year', 'every %d years', $count, 'bb-stripe-subscriptions' ),
+			'year'  => _n( 'every year', 'every %d years', $count, 'business-bloomer-stripe-subscriptions' ),
 		);
 		return sprintf( $names[ $interval ] ?? $names['month'], $count );
 	}
