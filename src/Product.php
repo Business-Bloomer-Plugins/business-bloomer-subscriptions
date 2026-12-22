@@ -19,7 +19,7 @@ class Product {
 		add_action( 'woocommerce_variation_options', array( $this, 'variation_checkbox' ), 10, 3 );
 		add_action( 'woocommerce_variation_options_pricing', array( $this, 'variation_fields' ), 10, 3 );
 		add_action( 'woocommerce_admin_process_variation_object', array( $this, 'save_variation' ), 10, 2 );
-		add_action( 'admin_footer', array( $this, 'script' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'script' ) );
 		add_filter( 'woocommerce_get_price_html', array( $this, 'price_html' ), 10, 2 );
 	}
 
@@ -114,22 +114,22 @@ class Product {
 		if ( ! $screen || 'product' !== $screen->id ) {
 			return;
 		}
-		?>
-		<script>
-		jQuery( function ( $ ) {
-			function bbssToggle() {
-				$( '#woocommerce-product-data .bbss-period-field' ).each( function () {
-					var row       = $( this );
-					var variation = row.closest( '.woocommerce_variation' );
-					row.toggle( variation.length ? variation.find( '.bbss-variation-toggle' ).is( ':checked' ) : $( '#_bbss_subscription' ).is( ':checked' ) );
-				} );
-			}
-			$( document.body ).on( 'change', '#_bbss_subscription, .bbss-variation-toggle', bbssToggle );
-			$( '#woocommerce-product-data' ).on( 'woocommerce_variations_loaded woocommerce_variations_added', bbssToggle );
-			bbssToggle();
+		$js = <<<'JS'
+jQuery( function ( $ ) {
+	function bbssToggle() {
+		$( '#woocommerce-product-data .bbss-period-field' ).each( function () {
+			var row       = $( this );
+			var variation = row.closest( '.woocommerce_variation' );
+			row.toggle( variation.length ? variation.find( '.bbss-variation-toggle' ).is( ':checked' ) : $( '#_bbss_subscription' ).is( ':checked' ) );
 		} );
-		</script>
-		<?php
+	}
+	$( document.body ).on( 'change', '#_bbss_subscription, .bbss-variation-toggle', bbssToggle );
+	$( '#woocommerce-product-data' ).on( 'woocommerce_variations_loaded woocommerce_variations_added', bbssToggle );
+	bbssToggle();
+} );
+JS;
+		wp_enqueue_script( 'jquery' );
+		wp_add_inline_script( 'jquery', $js );
 	}
 
 	/**
@@ -218,15 +218,24 @@ class Product {
 	 */
 	public static function period_label( $interval, $count = 1 ) {
 		$count = max( 1, (int) $count );
+		if ( 1 === $count ) {
+			$single = array(
+				'day'   => __( 'every day', 'business-bloomer-stripe-subscriptions' ),
+				'week'  => __( 'every week', 'business-bloomer-stripe-subscriptions' ),
+				'month' => __( 'every month', 'business-bloomer-stripe-subscriptions' ),
+				'year'  => __( 'every year', 'business-bloomer-stripe-subscriptions' ),
+			);
+			return $single[ $interval ] ?? $single['month'];
+		}
 		$names = array(
-			/* translators: %d: number of days. */
-			'day'   => _n( 'every day', 'every %d days', $count, 'business-bloomer-stripe-subscriptions' ),
-			/* translators: %d: number of weeks. */
-			'week'  => _n( 'every week', 'every %d weeks', $count, 'business-bloomer-stripe-subscriptions' ),
-			/* translators: %d: number of months. */
-			'month' => _n( 'every month', 'every %d months', $count, 'business-bloomer-stripe-subscriptions' ),
-			/* translators: %d: number of years. */
-			'year'  => _n( 'every year', 'every %d years', $count, 'business-bloomer-stripe-subscriptions' ),
+			/* translators: %d: number of days, 2 or more. */
+			'day'   => _n( 'every %d day', 'every %d days', $count, 'business-bloomer-stripe-subscriptions' ),
+			/* translators: %d: number of weeks, 2 or more. */
+			'week'  => _n( 'every %d week', 'every %d weeks', $count, 'business-bloomer-stripe-subscriptions' ),
+			/* translators: %d: number of months, 2 or more. */
+			'month' => _n( 'every %d month', 'every %d months', $count, 'business-bloomer-stripe-subscriptions' ),
+			/* translators: %d: number of years, 2 or more. */
+			'year'  => _n( 'every %d year', 'every %d years', $count, 'business-bloomer-stripe-subscriptions' ),
 		);
 		return sprintf( $names[ $interval ] ?? $names['month'], $count );
 	}

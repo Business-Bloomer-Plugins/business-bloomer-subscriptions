@@ -6,7 +6,7 @@
  * Author: Business Bloomer
  * Author URI: https://www.businessbloomer.com
  * Text Domain: business-bloomer-stripe-subscriptions
- * Requires at least: 6.5
+ * Requires at least: 6.9
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce, woocommerce-gateway-stripe
  * WC requires at least: 9.0
