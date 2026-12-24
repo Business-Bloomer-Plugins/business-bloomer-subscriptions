@@ -60,7 +60,7 @@ class Settings {
 		if ( 'bbss' !== $section ) {
 			return $settings;
 		}
-		return array(
+		$fields = array(
 			array(
 				'title' => __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' ),
 				'type'  => 'title',
@@ -90,10 +90,20 @@ class Settings {
 					'step' => '1',
 				),
 			),
-			array(
-				'type' => 'sectionend',
-				'id'   => 'bbss_options',
-			),
 		);
+
+		/**
+		 * Fields on WooCommerce > Settings > Products > Subscriptions,
+		 * before the section end.
+		 *
+		 * @since 1.0.0
+		 * @param array $fields WooCommerce settings fields.
+		 */
+		$fields   = (array) apply_filters( 'bbss_settings_fields', $fields );
+		$fields[] = array(
+			'type' => 'sectionend',
+			'id'   => 'bbss_options',
+		);
+		return $fields;
 	}
 }

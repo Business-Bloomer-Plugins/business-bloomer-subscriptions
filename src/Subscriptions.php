@@ -43,11 +43,6 @@ class Subscriptions {
 				'capabilities'    => array( 'create_posts' => 'do_not_allow' ),
 			)
 		);
-
-		if ( get_option( 'bbss_flush_rewrite' ) ) {
-			delete_option( 'bbss_flush_rewrite' );
-			flush_rewrite_rules();
-		}
 	}
 
 	/**
@@ -76,10 +71,26 @@ class Subscriptions {
 	 * @param array $data
 	 */
 	public static function update( $id, array $data ) {
+		$changed = array();
 		foreach ( self::FIELDS as $field ) {
 			if ( array_key_exists( $field, $data ) ) {
+				$old = get_post_meta( $id, '_bbss_' . $field, true );
+				if ( (string) $old !== (string) $data[ $field ] ) {
+					$changed[ $field ] = $old;
+				}
 				update_post_meta( $id, '_bbss_' . $field, $data[ $field ] );
 			}
+		}
+		if ( $changed ) {
+			/**
+			 * Subscription fields changed, for example the status, the next
+			 * payment date or cancel at period end.
+			 *
+			 * @since 1.0.0
+			 * @param int   $id      Subscription post id.
+			 * @param array $changed Changed field => its old value. The new values are in self::get( $id ).
+			 */
+			do_action( 'bbss_subscription_updated', (int) $id, $changed );
 		}
 	}
 

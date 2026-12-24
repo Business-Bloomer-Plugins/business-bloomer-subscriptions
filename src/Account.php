@@ -12,18 +12,70 @@ defined( 'ABSPATH' ) || exit;
 
 class Account {
 
-	const ENDPOINT = 'subscriptions';
+	/**
+	 * The My Account URL part: /my-account/subscriptions/, the address
+	 * customers know. While WooCommerce Subscriptions is active it owns that
+	 * address, so this plugin uses /my-account/bb-subscriptions/ instead, and
+	 * moves back once it is deactivated (for example after switching over).
+	 *
+	 * @return string
+	 */
+	public static function endpoint_slug() {
+		$slug = class_exists( 'WC_Subscriptions' ) ? 'bb-subscriptions' : 'subscriptions';
+
+		/**
+		 * The My Account endpoint for subscriptions.
+		 *
+		 * @since 1.0.0
+		 * @param string $slug Endpoint, without slashes.
+		 */
+		return sanitize_title( (string) apply_filters( 'bbss_account_endpoint', $slug ) );
+	}
 
 	public function register() {
 		add_action( 'init', array( $this, 'endpoint' ) );
+		add_action( 'init', array( $this, 'maybe_flush' ), 99 );
 		add_filter( 'woocommerce_get_query_vars', array( $this, 'query_vars' ) );
 		add_filter( 'woocommerce_account_menu_items', array( $this, 'menu' ) );
-		add_action( 'woocommerce_account_' . self::ENDPOINT . '_endpoint', array( $this, 'render' ) );
+		add_action( 'woocommerce_account_' . self::endpoint_slug() . '_endpoint', array( $this, 'render' ) );
 		add_action( 'template_redirect', array( $this, 'actions' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'script' ) );
 	}
 
 	public function endpoint() {
-		add_rewrite_endpoint( self::ENDPOINT, EP_ROOT | EP_PAGES );
+		add_rewrite_endpoint( self::endpoint_slug(), EP_ROOT | EP_PAGES );
+	}
+
+	/**
+	 * Rewrite rules are rebuilt once after activation, and again whenever
+	 * the endpoint changes (WooCommerce Subscriptions turned on or off).
+	 */
+	public function maybe_flush() {
+		$slug = self::endpoint_slug();
+		if ( get_option( 'bbss_flush_rewrite' ) || get_option( 'bbss_endpoint' ) !== $slug ) {
+			delete_option( 'bbss_flush_rewrite' );
+			update_option( 'bbss_endpoint', $slug );
+			flush_rewrite_rules( false );
+		}
+	}
+
+	/**
+	 * "Are you sure?" for buttons with a data-bbss-confirm message.
+	 */
+	public function script() {
+		if ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) {
+			return;
+		}
+		wp_register_script( 'bbss-confirm', '', array(), BBSS_VERSION, true );
+		wp_enqueue_script( 'bbss-confirm' );
+		wp_add_inline_script( 'bbss-confirm', self::confirm_js() );
+	}
+
+	/**
+	 * @return string
+	 */
+	public static function confirm_js() {
+		return "document.addEventListener('click',function(e){var a=e.target.closest('[data-bbss-confirm]');if(a&&!window.confirm(a.getAttribute('data-bbss-confirm'))){e.preventDefault();}});";
 	}
 
 	/**
@@ -31,7 +83,7 @@ class Account {
 	 * @return array
 	 */
 	public function query_vars( $vars ) {
-		$vars[ self::ENDPOINT ] = self::ENDPOINT;
+		$vars[ self::endpoint_slug() ] = self::endpoint_slug();
 		return $vars;
 	}
 
@@ -47,7 +99,7 @@ class Account {
 		foreach ( $items as $key => $label ) {
 			$new[ $key ] = $label;
 			if ( 'orders' === $key ) {
-				$new[ self::ENDPOINT ] = __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' );
+				$new[ self::endpoint_slug() ] = __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' );
 			}
 		}
 		return $new;
@@ -58,8 +110,8 @@ class Account {
 	 * @param int    $id
 	 * @return string
 	 */
-	private static function action_url( $action, $id ) {
-		return wp_nonce_url( add_query_arg( array( 'bbss_action' => $action, 'bbss_id' => $id ), wc_get_account_endpoint_url( self::ENDPOINT ) ), 'bbss_' . $action . '_' . $id );
+	public static function action_url( $action, $id ) {
+		return wp_nonce_url( add_query_arg( array( 'bbss_action' => $action, 'bbss_id' => $id ), wc_get_account_endpoint_url( self::endpoint_slug() ) ), 'bbss_' . $action . '_' . $id );
 	}
 
 	public function render() {
@@ -79,7 +131,7 @@ class Account {
 			$date    = $sub['period_end'] ? wp_date( get_option( 'date_format' ), (int) $sub['period_end'] ) : '';
 			$buttons = array();
 			if ( $live && ! $ending ) {
-				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'cancel', $sub['id'] ) ) . '" onclick="return confirm(\'' . esc_js( __( 'Stop renewing? You keep access until the end of the period you paid for.', 'business-bloomer-stripe-subscriptions' ) ) . '\')">' . esc_html__( 'Cancel', 'business-bloomer-stripe-subscriptions' ) . '</a>';
+				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'cancel', $sub['id'] ) ) . '" data-bbss-confirm="' . esc_attr__( 'Stop renewing? You keep access until the end of the period you paid for.', 'business-bloomer-stripe-subscriptions' ) . '">' . esc_html__( 'Cancel', 'business-bloomer-stripe-subscriptions' ) . '</a>';
 			}
 			if ( $live && $ending ) {
 				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'resume', $sub['id'] ) ) . '">' . esc_html__( 'Resume', 'business-bloomer-stripe-subscriptions' ) . '</a>';
@@ -91,6 +143,17 @@ class Account {
 			if ( $live && ! Manual::is_manual( $sub ) ) {
 				$buttons[] = '<a class="button" href="' . esc_url( self::action_url( 'card', $sub['id'] ) ) . '">' . esc_html__( 'Update card', 'business-bloomer-stripe-subscriptions' ) . '</a>';
 			}
+
+			/**
+			 * Buttons on a subscription row in My Account. Each is escaped
+			 * HTML. For a new action, link to Account::action_url( 'my_action', $sub['id'] )
+			 * and handle it on bbss_account_action.
+			 *
+			 * @since 1.0.0
+			 * @param array $buttons HTML links.
+			 * @param array $sub     Subscription, see Subscriptions::get().
+			 */
+			$buttons = (array) apply_filters( 'bbss_account_buttons', $buttons, $sub );
 			echo '<tr>';
 			echo '<td data-title="' . esc_attr__( 'Subscription', 'business-bloomer-stripe-subscriptions' ) . '">' . esc_html( $sub['title'] ) . '</td>';
 			echo '<td data-title="' . esc_attr__( 'Status', 'business-bloomer-stripe-subscriptions' ) . '">' . esc_html( Subscriptions::status_label( $sub ) ) . '</td>';
@@ -113,7 +176,7 @@ class Account {
 		check_admin_referer( 'bbss_' . $action . '_' . $id );
 
 		$sub = Subscriptions::get( $id );
-		$url = wc_get_account_endpoint_url( self::ENDPOINT );
+		$url = wc_get_account_endpoint_url( self::endpoint_slug() );
 		if ( ! $sub || (int) $sub['user_id'] !== get_current_user_id() ) {
 			wp_safe_redirect( $url );
 			exit;
@@ -128,6 +191,20 @@ class Account {
 			}
 			wp_redirect( $portal ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Stripe's billing page.
 			exit;
+		}
+
+		if ( ! in_array( $action, array( 'card', 'cancel', 'resume' ), true ) ) {
+			/**
+			 * A My Account action this plugin does not know, added with
+			 * bbss_account_buttons. The nonce and the owner are already
+			 * checked. Add a notice with wc_add_notice(); the customer is
+			 * sent back to the Subscriptions page afterwards.
+			 *
+			 * @since 1.0.0
+			 * @param string $action Action key.
+			 * @param array  $sub    Subscription, see Subscriptions::get().
+			 */
+			do_action( 'bbss_account_action', $action, $sub );
 		}
 
 		if ( in_array( $action, array( 'cancel', 'resume' ), true ) ) {

@@ -146,10 +146,27 @@ class Admin {
 			}
 			$buttons['cancel_now'] = __( 'Cancel now', 'business-bloomer-stripe-subscriptions' );
 		}
+
+		/**
+		 * Buttons in the Actions box of a subscription. Handle a new one on
+		 * bbss_admin_action.
+		 *
+		 * @since 1.0.0
+		 * @param array $buttons Action key => label.
+		 * @param array $sub     Subscription, see Subscriptions::get().
+		 */
+		$buttons = (array) apply_filters( 'bbss_admin_actions', $buttons, $sub );
 		foreach ( $buttons as $do => $label ) {
-			$confirm = 'cancel_now' === $do ? ' onclick="return confirm(\'' . esc_js( __( 'Cancel now? No refund is made, and renewals stop right away.', 'business-bloomer-stripe-subscriptions' ) ) . '\')"' : '';
-			echo '<p><a class="button' . ( 'cancel_now' === $do ? ' button-link-delete' : '' ) . '" href="' . esc_url( self::action_url( $do, $post->ID ) ) . '"' . $confirm . '>' . esc_html( $label ) . '</a></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $confirm is built with esc_js.
+			$confirm = 'cancel_now' === $do ? __( 'Cancel now? No refund is made, and renewals stop right away.', 'business-bloomer-stripe-subscriptions' ) : '';
+			printf(
+				'<p><a class="button%1$s" href="%2$s"%3$s>%4$s</a></p>',
+				'cancel_now' === $do ? ' button-link-delete' : '',
+				esc_url( self::action_url( $do, $post->ID ) ),
+				$confirm ? ' data-bbss-confirm="' . esc_attr( $confirm ) . '"' : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here.
+				esc_html( $label )
+			);
 		}
+		wp_add_inline_script( 'common', Account::confirm_js() );
 	}
 
 	public function handle() {
@@ -180,8 +197,19 @@ class Admin {
 					$r = Stripe::request( 'GET', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
 				} elseif ( 'cancel_now' === $do ) {
 					$r = Stripe::request( 'DELETE', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
-				} else {
+				} elseif ( in_array( $do, array( 'cancel_end', 'resume' ), true ) ) {
 					$r = Account::set_cancel_at_period_end( $sub, 'cancel_end' === $do );
+				} else {
+					/**
+					 * An admin action added with bbss_admin_actions. The nonce
+					 * and manage_woocommerce are already checked.
+					 *
+					 * @since 1.0.0
+					 * @param true|\WP_Error $result Return a WP_Error to show its message.
+					 * @param string         $do     Action key.
+					 * @param array          $sub    Subscription, see Subscriptions::get().
+					 */
+					$r = apply_filters( 'bbss_admin_action', true, $do, $sub );
 				}
 				if ( is_array( $r ) ) {
 					Subscriptions::sync( $sub['id'], $r );

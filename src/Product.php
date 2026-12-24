@@ -27,12 +27,22 @@ class Product {
 	 * @return array
 	 */
 	public static function periods() {
-		return array(
+		/**
+		 * Billing periods in the product dropdown. Add one here and map it
+		 * to a Stripe interval with the bbss_period_settings filter.
+		 *
+		 * @since 1.0.0
+		 * @param array $periods Key => label.
+		 */
+		return (array) apply_filters(
+			'bbss_periods',
+			array(
 			'day'     => __( 'Daily', 'business-bloomer-stripe-subscriptions' ),
 			'week'    => __( 'Weekly', 'business-bloomer-stripe-subscriptions' ),
 			'month'   => __( 'Monthly', 'business-bloomer-stripe-subscriptions' ),
 			'quarter' => __( 'Every 3 months', 'business-bloomer-stripe-subscriptions' ),
 			'year'    => __( 'Yearly', 'business-bloomer-stripe-subscriptions' ),
+			)
 		);
 	}
 
@@ -68,6 +78,14 @@ class Product {
 				'wrapper_class' => 'bbss-period-field show_if_simple',
 			)
 		);
+
+		/**
+		 * After the billing period field of a simple product.
+		 *
+		 * @since 1.0.0
+		 * @param \WC_Product $product_object Product being edited.
+		 */
+		do_action( 'bbss_product_fields', $product_object );
 	}
 
 	/**
@@ -103,6 +121,15 @@ class Product {
 				'wrapper_class' => 'bbss-period-field form-row form-row-full',
 			)
 		);
+
+		/**
+		 * After the billing period field of a variation.
+		 *
+		 * @since 1.0.0
+		 * @param int      $loop      Variation loop index, for field names.
+		 * @param \WP_Post $variation Variation post.
+		 */
+		do_action( 'bbss_variation_fields', $loop, $variation );
 	}
 
 	/**
@@ -141,6 +168,16 @@ JS;
 		$interval = sanitize_key( $interval );
 		$product->update_meta_data( '_bbss_subscription', $on ? 'yes' : 'no' );
 		$product->update_meta_data( '_bbss_interval', isset( self::periods()[ $interval ] ) ? $interval : 'month' );
+
+		/**
+		 * A simple product or variation's subscription settings were saved
+		 * (before the product itself is saved).
+		 *
+		 * @since 1.0.0
+		 * @param \WC_Product $product Product or variation.
+		 * @param bool        $on      Subscription box ticked.
+		 */
+		do_action( 'bbss_product_saved', $product, $on );
 	}
 
 	/**
@@ -180,7 +217,16 @@ JS;
 	 */
 	public static function is_subscription( $product ) {
 		$source = self::settings_product( $product );
-		return $source && ! $source->is_type( 'variable' ) && 'yes' === $source->get_meta( '_bbss_subscription' );
+		$is = $source && ! $source->is_type( 'variable' ) && 'yes' === $source->get_meta( '_bbss_subscription' );
+
+		/**
+		 * Whether a product or variation is sold as a subscription.
+		 *
+		 * @since 1.0.0
+		 * @param bool             $is      Subscription or not.
+		 * @param \WC_Product|null $product Product or variation.
+		 */
+		return (bool) apply_filters( 'bbss_is_subscription', $is, $source );
 	}
 
 	/**
@@ -203,9 +249,24 @@ JS;
 	 */
 	public static function settings( $product ) {
 		$period = self::period( $product );
-		return array(
-			'interval'       => 'quarter' === $period ? 'month' : $period,
-			'interval_count' => 'quarter' === $period ? 3 : 1,
+
+		/**
+		 * A billing period as Stripe takes it. Stripe intervals are day,
+		 * week, month and year, with a count (up to 3 years in total).
+		 *
+		 * @since 1.0.0
+		 * @param array           $settings interval and interval_count.
+		 * @param string          $period   Key from bbss_periods.
+		 * @param \WC_Product|int $product  Product or variation.
+		 */
+		return (array) apply_filters(
+			'bbss_period_settings',
+			array(
+				'interval'       => 'quarter' === $period ? 'month' : $period,
+				'interval_count' => 'quarter' === $period ? 3 : 1,
+			),
+			$period,
+			$product
 		);
 	}
 

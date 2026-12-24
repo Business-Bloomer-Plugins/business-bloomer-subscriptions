@@ -132,6 +132,17 @@ class Webhook {
 		$object = $event['data']['object'] ?? array();
 		$type   = $event['type'] ?? '';
 
+		/**
+		 * Every verified Stripe event that reaches the webhook, before this
+		 * plugin handles it. Add the event types you need to the webhook
+		 * endpoint in Stripe.
+		 *
+		 * @since 1.0.0
+		 * @param array  $event Stripe event.
+		 * @param string $type  Event type, for example invoice.paid.
+		 */
+		do_action( 'bbss_stripe_event', $event, $type );
+
 		if ( 0 === strpos( $type, 'customer.subscription.' ) ) {
 			$sub = Subscriptions::find_by_stripe_id( $object['id'] ?? '' );
 			if ( $sub ) {

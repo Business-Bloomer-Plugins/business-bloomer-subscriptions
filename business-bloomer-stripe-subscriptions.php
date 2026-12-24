@@ -59,6 +59,13 @@ add_action(
 		( new BBSS\Settings() )->register();
 		( new BBSS\Manual() )->register();
 		( new BBSS\Abilities() )->register();
+
+		/**
+		 * The plugin is loaded and its hooks are registered. Add-ons start here.
+		 *
+		 * @since 1.0.0
+		 */
+		do_action( 'bbss_loaded' );
 	}
 );
 

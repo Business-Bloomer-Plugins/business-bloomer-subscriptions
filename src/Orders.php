@@ -136,40 +136,51 @@ class Orders {
 		// charge is one period from now.
 		$next = strtotime( '+' . $count . ' ' . $interval );
 
-		$stripe_sub = Stripe::request(
-			'POST',
-			'subscriptions',
-			array(
-				'customer'               => $customer,
-				'default_payment_method' => $payment_method,
-				'items'                  => array(
-					array(
-						'quantity'   => $qty,
-						'price_data' => array(
-							'currency'    => $currency,
-							'product'     => $stripe_product,
-							'unit_amount' => $unit,
-							'recurring'   => array(
-								'interval'       => $interval,
-								'interval_count' => $count,
-							),
+		$args = array(
+			'customer'               => $customer,
+			'default_payment_method' => $payment_method,
+			'items'                  => array(
+				array(
+					'quantity'   => $qty,
+					'price_data' => array(
+						'currency'    => $currency,
+						'product'     => $stripe_product,
+						'unit_amount' => $unit,
+						'recurring'   => array(
+							'interval'       => $interval,
+							'interval_count' => $count,
 						),
 					),
 				),
-				'trial_end'              => $next,
-				'proration_behavior'     => 'none',
-				'metadata'               => array(
-					'wc_order_id' => $order->get_id(),
-					'wc_item_id'  => $item->get_id(),
-					'site'        => home_url(),
-				),
 			),
-			'bbss-sub-' . $item->get_id()
+			'trial_end'              => $next,
+			'proration_behavior'     => 'none',
+			'metadata'               => array(
+				'wc_order_id' => $order->get_id(),
+				'wc_item_id'  => $item->get_id(),
+				'site'        => home_url(),
+			),
 		);
+
+		/**
+		 * The request that creates the Stripe subscription after the first
+		 * order is paid. Add a trial, coupons, add_invoice_items, metadata
+		 * and so on. See Stripe's "Create a subscription" API.
+		 *
+		 * @since 1.0.0
+		 * @param array          $args  Stripe API parameters.
+		 * @param \WC_Order      $order First order.
+		 * @param \WC_Order_Item $item  The subscription line.
+		 */
+		$args = (array) apply_filters( 'bbss_stripe_subscription_args', $args, $order, $item );
+
+		$stripe_sub = Stripe::request( 'POST', 'subscriptions', $args, 'bbss-sub-' . $item->get_id() );
 		if ( is_wp_error( $stripe_sub ) ) {
 			$this->note( $order, $stripe_sub->get_error_message() );
 			return;
 		}
+		// The args may have been filtered, so take the first charge date from Stripe.
+		$next = ! empty( $stripe_sub['trial_end'] ) ? (int) $stripe_sub['trial_end'] : (int) ( $stripe_sub['current_period_end'] ?? $next );
 
 		$id = Subscriptions::create(
 			array(

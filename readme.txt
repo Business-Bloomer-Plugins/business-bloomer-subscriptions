@@ -24,6 +24,10 @@ Business Bloomer Stripe Subscriptions turns any simple product or variation into
 * Works with High-Performance Order Storage (HPOS).
 * Ready for AI: abilities to set up subscription products, list and view subscriptions, change renewals and read or update settings.
 
+= For developers =
+
+Add-ons can build on these hooks. Actions: bbss_loaded, bbss_subscription_started, bbss_subscription_updated, bbss_renewal_paid, bbss_renewal_due, bbss_renewal_failed, bbss_subscription_ended, bbss_stripe_event, bbss_product_fields, bbss_variation_fields, bbss_product_saved, bbss_account_action. Filters: bbss_periods, bbss_period_settings, bbss_is_subscription, bbss_stripe_subscription_args, bbss_account_buttons, bbss_account_endpoint, bbss_admin_actions, bbss_admin_action, bbss_settings_fields. Each hook is documented where it runs in the code.
+
 = Requirements =
 
 * WooCommerce.
@@ -47,9 +51,17 @@ Automatic renewals use Stripe subscriptions, which are part of Stripe Billing. S
 
 No. Automatic renewals need the official WooCommerce Stripe Payment Gateway plugin.
 
+= Can I use it next to WooCommerce Subscriptions? =
+
+Yes. While WooCommerce Subscriptions is active, this plugin's My Account page moves to /my-account/bb-subscriptions/ so the two don't clash, and it goes back to /my-account/subscriptions/ once WooCommerce Subscriptions is deactivated. Only tick Subscription on products that WooCommerce Subscriptions doesn't already sell as subscriptions.
+
 = What happens if I deactivate the plugin? =
 
 Existing subscriptions stay in Stripe and keep charging. Cancel them in your Stripe dashboard if you want them to stop.
+
+= What does deleting the plugin remove? =
+
+Its settings and scheduled tasks. Subscription records are kept, because their Stripe subscriptions keep billing until you cancel them in Stripe.
 
 == External services ==
 
