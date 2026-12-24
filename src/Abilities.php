@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Abilities {
 
-	const PREFIX = 'business-bloomer-stripe-subscriptions';
+	const PREFIX = 'business-bloomer-subscriptions';
 
 	public function register() {
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'category' ) );
@@ -24,8 +24,8 @@ class Abilities {
 		wp_register_ability_category(
 			self::PREFIX,
 			array(
-				'label'       => __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' ),
-				'description' => __( 'Subscription products, subscriptions and renewals.', 'business-bloomer-stripe-subscriptions' ),
+				'label'       => __( 'Subscriptions', 'business-bloomer-subscriptions' ),
+				'description' => __( 'Subscription products, subscriptions and renewals.', 'business-bloomer-subscriptions' ),
 			)
 		);
 	}
@@ -38,8 +38,8 @@ class Abilities {
 
 		$this->add(
 			'setup-product',
-			__( 'Set up subscription product', 'business-bloomer-stripe-subscriptions' ),
-			__( 'Turn a simple product or one variation into a subscription, or back into a one-time purchase, and set its billing period. The price is not changed. Subscriptions already sold keep their own terms. For a variable product send the variation ID.', 'business-bloomer-stripe-subscriptions' ),
+			__( 'Set up subscription product', 'business-bloomer-subscriptions' ),
+			__( 'Turn a simple product or one variation into a subscription, or back into a one-time purchase, and set its billing period. The price is not changed. Subscriptions already sold keep their own terms. For a variable product send the variation ID.', 'business-bloomer-subscriptions' ),
 			array(
 				'product_id'     => $id + array( 'description' => 'ID of a simple product or of a variation.' ),
 				'subscription'   => array(
@@ -60,8 +60,8 @@ class Abilities {
 
 		$this->add(
 			'list-subscriptions',
-			__( 'List subscriptions', 'business-bloomer-stripe-subscriptions' ),
-			__( 'List subscriptions, newest first, with status, price, next payment date and first order.', 'business-bloomer-stripe-subscriptions' ),
+			__( 'List subscriptions', 'business-bloomer-subscriptions' ),
+			__( 'List subscriptions, newest first, with status, price, next payment date and first order.', 'business-bloomer-subscriptions' ),
 			array(
 				'status'      => array(
 					'type'        => 'string',
@@ -85,8 +85,8 @@ class Abilities {
 
 		$this->add(
 			'view-subscription',
-			__( 'View subscription', 'business-bloomer-stripe-subscriptions' ),
-			__( 'One subscription with its renewal orders.', 'business-bloomer-stripe-subscriptions' ),
+			__( 'View subscription', 'business-bloomer-subscriptions' ),
+			__( 'One subscription with its renewal orders.', 'business-bloomer-subscriptions' ),
 			array( 'id' => $id ),
 			array( 'id' ),
 			array( $this, 'view_subscription' ),
@@ -96,8 +96,8 @@ class Abilities {
 
 		$this->add(
 			'set-renewal',
-			__( 'Stop or resume renewals', 'business-bloomer-stripe-subscriptions' ),
-			__( 'renew false: the subscription ends when the paid period ends, with no refund and no further charge. renew true: undo that before the period ends. It cannot restart a subscription that has ended.', 'business-bloomer-stripe-subscriptions' ),
+			__( 'Stop or resume renewals', 'business-bloomer-subscriptions' ),
+			__( 'renew false: the subscription ends when the paid period ends, with no refund and no further charge. renew true: undo that before the period ends. It cannot restart a subscription that has ended.', 'business-bloomer-subscriptions' ),
 			array(
 				'id'    => $id,
 				'renew' => array( 'type' => 'boolean' ),
@@ -111,8 +111,8 @@ class Abilities {
 
 		$this->add(
 			'get-settings',
-			__( 'Get subscription settings', 'business-bloomer-stripe-subscriptions' ),
-			__( 'Renewal mode, days to pay a manual renewal, and whether Stripe is connected and in test or live mode.', 'business-bloomer-stripe-subscriptions' ),
+			__( 'Get subscription settings', 'business-bloomer-subscriptions' ),
+			__( 'Renewal mode, days to pay a manual renewal, and whether Stripe is connected and in test or live mode.', 'business-bloomer-subscriptions' ),
 			array(),
 			array(),
 			array( $this, 'get_settings' ),
@@ -122,8 +122,8 @@ class Abilities {
 
 		$this->add(
 			'update-settings',
-			__( 'Update subscription settings', 'business-bloomer-stripe-subscriptions' ),
-			__( 'Change how new subscriptions renew. Only keys sent change. Existing subscriptions keep the mode they started with.', 'business-bloomer-stripe-subscriptions' ),
+			__( 'Update subscription settings', 'business-bloomer-subscriptions' ),
+			__( 'Change how new subscriptions renew. Only keys sent change. Existing subscriptions keep the mode they started with.', 'business-bloomer-subscriptions' ),
 			array(
 				'renewal_mode' => array(
 					'type'        => 'string',
@@ -201,23 +201,23 @@ class Abilities {
 	public function setup_product( $input ) {
 		$product = wc_get_product( $input['product_id'] );
 		if ( ! $product ) {
-			return new \WP_Error( 'bbss_no_product', __( 'Product not found.', 'business-bloomer-stripe-subscriptions' ) );
+			return new \WP_Error( 'bbss_no_product', __( 'Product not found.', 'business-bloomer-subscriptions' ) );
 		}
 		if ( ! current_user_can( 'edit_post', $product->get_parent_id() ? $product->get_parent_id() : $product->get_id() ) ) {
-			return new \WP_Error( 'bbss_forbidden', __( 'You cannot edit this product.', 'business-bloomer-stripe-subscriptions' ) );
+			return new \WP_Error( 'bbss_forbidden', __( 'You cannot edit this product.', 'business-bloomer-subscriptions' ) );
 		}
 		if ( $product->is_type( 'variable' ) ) {
 			return new \WP_Error(
 				'bbss_variable',
 				sprintf(
 					/* translators: %s: comma separated variation IDs. */
-					__( 'This is a variable product. Send one of its variation IDs: %s', 'business-bloomer-stripe-subscriptions' ),
+					__( 'This is a variable product. Send one of its variation IDs: %s', 'business-bloomer-subscriptions' ),
 					implode( ', ', $product->get_children() )
 				)
 			);
 		}
 		if ( ! $product->is_type( array( 'simple', 'variation' ) ) ) {
-			return new \WP_Error( 'bbss_type', __( 'Only simple products and variations can be subscriptions.', 'business-bloomer-stripe-subscriptions' ) );
+			return new \WP_Error( 'bbss_type', __( 'Only simple products and variations can be subscriptions.', 'business-bloomer-subscriptions' ) );
 		}
 		Product::store( $product, (bool) $input['subscription'], $input['billing_period'] ?? Product::period( $product ) );
 		$product->save();
@@ -293,7 +293,7 @@ class Abilities {
 			return self::not_found();
 		}
 		if ( ! Subscriptions::is_live( $sub ) ) {
-			return new \WP_Error( 'bbss_ended', __( 'This subscription has already ended.', 'business-bloomer-stripe-subscriptions' ) );
+			return new \WP_Error( 'bbss_ended', __( 'This subscription has already ended.', 'business-bloomer-subscriptions' ) );
 		}
 		$result = Account::set_cancel_at_period_end( $sub, ! $input['renew'] );
 		return is_wp_error( $result ) ? $result : array( 'subscription' => $this->data( Subscriptions::get( $sub['id'] ) ) );
@@ -329,7 +329,7 @@ class Abilities {
 	 * @return \WP_Error
 	 */
 	private static function not_found() {
-		return new \WP_Error( 'bbss_not_found', __( 'Subscription not found.', 'business-bloomer-stripe-subscriptions' ) );
+		return new \WP_Error( 'bbss_not_found', __( 'Subscription not found.', 'business-bloomer-subscriptions' ) );
 	}
 
 	/**

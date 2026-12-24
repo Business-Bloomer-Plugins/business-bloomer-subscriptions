@@ -59,7 +59,7 @@ class Webhook {
 				'url'            => self::url(),
 				'enabled_events' => self::EVENTS,
 				'api_version'    => Stripe::API_VERSION,
-				'description'    => 'BB Stripe Subscriptions',
+				'description'    => 'Business Bloomer Subscriptions',
 			)
 		);
 		if ( is_wp_error( $endpoint ) ) {

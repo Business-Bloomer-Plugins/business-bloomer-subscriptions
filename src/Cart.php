@@ -52,7 +52,7 @@ class Cart {
 		}
 		$s      = Product::settings( $item['data'] );
 		$rows[] = array(
-			'key'   => __( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
+			'key'   => __( 'Subscription', 'business-bloomer-subscriptions' ),
 			'value' => ucfirst( Product::period_label( $s['interval'], $s['interval_count'] ) ),
 		);
 		return $rows;
@@ -71,7 +71,7 @@ class Cart {
 		$order_item->add_meta_data( '_bbss', 1, true );
 		$order_item->add_meta_data( '_bbss_interval', $s['interval'], true );
 		$order_item->add_meta_data( '_bbss_interval_count', $s['interval_count'], true );
-		$order_item->add_meta_data( __( 'Subscription', 'business-bloomer-stripe-subscriptions' ), ucfirst( Product::period_label( $s['interval'], $s['interval_count'] ) ), true );
+		$order_item->add_meta_data( __( 'Subscription', 'business-bloomer-subscriptions' ), ucfirst( Product::period_label( $s['interval'], $s['interval_count'] ) ), true );
 	}
 
 	/**

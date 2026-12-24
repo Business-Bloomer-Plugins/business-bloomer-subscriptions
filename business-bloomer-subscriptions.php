@@ -1,11 +1,11 @@
 <?php
 /**
- * Plugin Name: Business Bloomer Stripe Subscriptions for WooCommerce
+ * Plugin Name: Business Bloomer Subscriptions for WooCommerce Stripe Payment Gateway
  * Description: Lean recurring payments for WooCommerce. Stripe charges the renewals; WooCommerce gets a paid renewal order each time.
  * Version: 1.0.0
  * Author: Business Bloomer
  * Author URI: https://www.businessbloomer.com
- * Text Domain: business-bloomer-stripe-subscriptions
+ * Text Domain: business-bloomer-subscriptions
  * Requires at least: 6.9
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce, woocommerce-gateway-stripe

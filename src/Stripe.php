@@ -54,7 +54,7 @@ class Stripe {
 	public static function request( $method, $endpoint, array $body = array(), $idempotency_key = '' ) {
 		$key = self::secret_key();
 		if ( ! $key ) {
-			return new \WP_Error( 'bbss_stripe_not_configured', __( 'The WooCommerce Stripe plugin has no secret key for the current mode.', 'business-bloomer-stripe-subscriptions' ) );
+			return new \WP_Error( 'bbss_stripe_not_configured', __( 'The WooCommerce Stripe plugin has no secret key for the current mode.', 'business-bloomer-subscriptions' ) );
 		}
 
 		$args = array(
@@ -87,7 +87,7 @@ class Stripe {
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
 		if ( $code >= 400 ) {
-			$message = isset( $data['error']['message'] ) ? $data['error']['message'] : __( 'Stripe request failed.', 'business-bloomer-stripe-subscriptions' );
+			$message = isset( $data['error']['message'] ) ? $data['error']['message'] : __( 'Stripe request failed.', 'business-bloomer-subscriptions' );
 			return new \WP_Error( 'bbss_stripe_error', $message, array( 'status' => $code ) );
 		}
 

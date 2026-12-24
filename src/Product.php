@@ -37,11 +37,11 @@ class Product {
 		return (array) apply_filters(
 			'bbss_periods',
 			array(
-			'day'     => __( 'Daily', 'business-bloomer-stripe-subscriptions' ),
-			'week'    => __( 'Weekly', 'business-bloomer-stripe-subscriptions' ),
-			'month'   => __( 'Monthly', 'business-bloomer-stripe-subscriptions' ),
-			'quarter' => __( 'Every 3 months', 'business-bloomer-stripe-subscriptions' ),
-			'year'    => __( 'Yearly', 'business-bloomer-stripe-subscriptions' ),
+			'day'     => __( 'Daily', 'business-bloomer-subscriptions' ),
+			'week'    => __( 'Weekly', 'business-bloomer-subscriptions' ),
+			'month'   => __( 'Monthly', 'business-bloomer-subscriptions' ),
+			'quarter' => __( 'Every 3 months', 'business-bloomer-subscriptions' ),
+			'year'    => __( 'Yearly', 'business-bloomer-subscriptions' ),
 			)
 		);
 	}
@@ -57,8 +57,8 @@ class Product {
 		$options['bbss_subscription'] = array(
 			'id'            => '_bbss_subscription',
 			'wrapper_class' => 'show_if_simple',
-			'label'         => __( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
-			'description'   => __( 'Charge this product again on a schedule.', 'business-bloomer-stripe-subscriptions' ),
+			'label'         => __( 'Subscription', 'business-bloomer-subscriptions' ),
+			'description'   => __( 'Charge this product again on a schedule.', 'business-bloomer-subscriptions' ),
 			'default'       => 'no',
 		);
 		return $options;
@@ -72,7 +72,7 @@ class Product {
 		woocommerce_wp_select(
 			array(
 				'id'            => '_bbss_interval',
-				'label'         => __( 'Billing period', 'business-bloomer-stripe-subscriptions' ),
+				'label'         => __( 'Billing period', 'business-bloomer-subscriptions' ),
 				'value'         => self::period( $product_object ),
 				'options'       => self::periods(),
 				'wrapper_class' => 'bbss-period-field show_if_simple',
@@ -96,8 +96,8 @@ class Product {
 	public function variation_checkbox( $loop, $data, $variation ) {
 		printf(
 			'<label class="tips" data-tip="%1$s">%2$s <input type="checkbox" class="checkbox bbss-variation-toggle" name="bbss_subscription[%3$d]" %4$s /></label>',
-			esc_attr__( 'Charge this variation again on a schedule.', 'business-bloomer-stripe-subscriptions' ),
-			esc_html__( 'Subscription', 'business-bloomer-stripe-subscriptions' ),
+			esc_attr__( 'Charge this variation again on a schedule.', 'business-bloomer-subscriptions' ),
+			esc_html__( 'Subscription', 'business-bloomer-subscriptions' ),
 			(int) $loop,
 			checked( 'yes', get_post_meta( $variation->ID, '_bbss_subscription', true ), false )
 		);
@@ -115,7 +115,7 @@ class Product {
 			array(
 				'id'            => 'bbss_interval_' . (int) $loop,
 				'name'          => 'bbss_interval[' . (int) $loop . ']',
-				'label'         => __( 'Billing period', 'business-bloomer-stripe-subscriptions' ),
+				'label'         => __( 'Billing period', 'business-bloomer-subscriptions' ),
 				'value'         => self::period( $variation->ID ),
 				'options'       => self::periods(),
 				'wrapper_class' => 'bbss-period-field form-row form-row-full',
@@ -281,22 +281,22 @@ JS;
 		$count = max( 1, (int) $count );
 		if ( 1 === $count ) {
 			$single = array(
-				'day'   => __( 'every day', 'business-bloomer-stripe-subscriptions' ),
-				'week'  => __( 'every week', 'business-bloomer-stripe-subscriptions' ),
-				'month' => __( 'every month', 'business-bloomer-stripe-subscriptions' ),
-				'year'  => __( 'every year', 'business-bloomer-stripe-subscriptions' ),
+				'day'   => __( 'every day', 'business-bloomer-subscriptions' ),
+				'week'  => __( 'every week', 'business-bloomer-subscriptions' ),
+				'month' => __( 'every month', 'business-bloomer-subscriptions' ),
+				'year'  => __( 'every year', 'business-bloomer-subscriptions' ),
 			);
 			return $single[ $interval ] ?? $single['month'];
 		}
 		$names = array(
 			/* translators: %d: number of days, 2 or more. */
-			'day'   => _n( 'every %d day', 'every %d days', $count, 'business-bloomer-stripe-subscriptions' ),
+			'day'   => _n( 'every %d day', 'every %d days', $count, 'business-bloomer-subscriptions' ),
 			/* translators: %d: number of weeks, 2 or more. */
-			'week'  => _n( 'every %d week', 'every %d weeks', $count, 'business-bloomer-stripe-subscriptions' ),
+			'week'  => _n( 'every %d week', 'every %d weeks', $count, 'business-bloomer-subscriptions' ),
 			/* translators: %d: number of months, 2 or more. */
-			'month' => _n( 'every %d month', 'every %d months', $count, 'business-bloomer-stripe-subscriptions' ),
+			'month' => _n( 'every %d month', 'every %d months', $count, 'business-bloomer-subscriptions' ),
 			/* translators: %d: number of years, 2 or more. */
-			'year'  => _n( 'every %d year', 'every %d years', $count, 'business-bloomer-stripe-subscriptions' ),
+			'year'  => _n( 'every %d year', 'every %d years', $count, 'business-bloomer-subscriptions' ),
 		);
 		return sprintf( $names[ $interval ] ?? $names['month'], $count );
 	}

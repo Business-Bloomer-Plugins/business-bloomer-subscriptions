@@ -47,7 +47,7 @@ class Settings {
 	 * @return array
 	 */
 	public function section( $sections ) {
-		$sections['bbss'] = __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' );
+		$sections['bbss'] = __( 'Subscriptions', 'business-bloomer-subscriptions' );
 		return $sections;
 	}
 
@@ -62,25 +62,25 @@ class Settings {
 		}
 		$fields = array(
 			array(
-				'title' => __( 'Subscriptions', 'business-bloomer-stripe-subscriptions' ),
+				'title' => __( 'Subscriptions', 'business-bloomer-subscriptions' ),
 				'type'  => 'title',
-				'desc'  => __( 'Applies to new subscriptions. Existing ones keep the way they were started.', 'business-bloomer-stripe-subscriptions' ),
+				'desc'  => __( 'Applies to new subscriptions. Existing ones keep the way they were started.', 'business-bloomer-subscriptions' ),
 				'id'    => 'bbss_options',
 			),
 			array(
-				'title'    => __( 'Renewals', 'business-bloomer-stripe-subscriptions' ),
+				'title'    => __( 'Renewals', 'business-bloomer-subscriptions' ),
 				'id'       => 'bbss_renewal_mode',
 				'type'     => 'radio',
 				'default'  => 'automatic',
 				'options'  => array(
-					'automatic' => __( 'Automatic: Stripe charges the saved card and a paid renewal order is created (Stripe card payments only)', 'business-bloomer-stripe-subscriptions' ),
-					'manual'    => __( 'Manual: a pending renewal order is created and the customer gets an email with a link to pay it (any payment method)', 'business-bloomer-stripe-subscriptions' ),
+					'automatic' => __( 'Automatic: Stripe charges the saved card and a paid renewal order is created (Stripe card payments only)', 'business-bloomer-subscriptions' ),
+					'manual'    => __( 'Manual: a pending renewal order is created and the customer gets an email with a link to pay it (any payment method)', 'business-bloomer-subscriptions' ),
 				),
 				'autoload' => true,
 			),
 			array(
-				'title'             => __( 'Days to pay a manual renewal', 'business-bloomer-stripe-subscriptions' ),
-				'desc'              => __( 'If the renewal order is still unpaid after this many days, the subscription ends and the order is cancelled.', 'business-bloomer-stripe-subscriptions' ),
+				'title'             => __( 'Days to pay a manual renewal', 'business-bloomer-subscriptions' ),
+				'desc'              => __( 'If the renewal order is still unpaid after this many days, the subscription ends and the order is cancelled.', 'business-bloomer-subscriptions' ),
 				'id'                => 'bbss_grace_days',
 				'type'              => 'number',
 				'default'           => '7',
