@@ -10,7 +10,7 @@ namespace BBSS;
 
 defined( 'ABSPATH' ) || exit;
 
-class Stripe {
+class Client {
 
 	/**
 	 * Pinned so request and webhook payloads keep one shape

@@ -110,7 +110,7 @@ class Admin {
 		}
 		$order    = wc_get_order( $sub['order_id'] );
 		$renewals = array_filter( array_map( 'wc_get_order', Orders::ids_by_meta( '_bbss_subscription', $sub['id'] ) ) );
-		$stripe   = 'https://dashboard.stripe.com/' . ( Stripe::is_live_mode() ? '' : 'test/' ) . 'subscriptions/' . rawurlencode( $sub['stripe_id'] );
+		$stripe   = 'https://dashboard.stripe.com/' . ( Client::is_live_mode() ? '' : 'test/' ) . 'subscriptions/' . rawurlencode( $sub['stripe_id'] );
 		$user     = get_userdata( $sub['user_id'] );
 		$rows     = array(
 			__( 'Status', 'business-bloomer-subscriptions' )       => esc_html( Subscriptions::status_label( $sub ) ),
@@ -207,9 +207,9 @@ class Admin {
 				} elseif ( Manual::is_manual( $sub ) && 'sync' === $do ) {
 					$r = true;
 				} elseif ( 'sync' === $do ) {
-					$r = Stripe::request( 'GET', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
+					$r = Client::request( 'GET', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
 				} elseif ( 'cancel_now' === $do ) {
-					$r = Stripe::request( 'DELETE', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
+					$r = Client::request( 'DELETE', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ) );
 				} elseif ( in_array( $do, array( 'cancel_end', 'resume' ), true ) ) {
 					$r = Account::set_cancel_at_period_end( $sub, 'cancel_end' === $do );
 				} else {
@@ -252,7 +252,7 @@ class Admin {
 		if ( 'manual' === Settings::mode() ) {
 			return;
 		}
-		if ( ! Stripe::is_configured() ) {
+		if ( ! Client::is_configured() ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Connect the WooCommerce Stripe plugin first: subscriptions use its account.', 'business-bloomer-subscriptions' ) . '</p></div>';
 			return;
 		}

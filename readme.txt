@@ -1,6 +1,6 @@
 === Business Bloomer Subscriptions for WooCommerce Stripe Payment Gateway ===
 Contributors: businessbloomer
-Tags: subscriptions, recurring payments, stripe, woocommerce, memberships
+Tags: subscriptions, woocommerce, stripe, payments, payment gateway
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,11 +8,13 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell subscriptions in WooCommerce with the official Stripe plugin. Stripe charges the renewals, WooCommerce gets a paid renewal order each time.
+Enable subscriptions in 1 click for WooCommerce Stripe Payment Gateway. Stripe charges renewals, WooCommerce gets a paid order each time.
 
 == Description ==
 
-Business Bloomer Subscriptions turns any simple product or variation into a subscription. The customer pays the first order at your normal checkout, the official WooCommerce Stripe plugin saves their card, and Stripe charges every renewal from then on. Each paid renewal becomes a WooCommerce order, so your reports, emails and stock work as usual.
+Business Bloomer Subscriptions adds subscriptions to WooCommerce Stripe Payment Gateway, the official Stripe plugin by WooCommerce. Tick one box and any product or variation becomes a subscription, for free.
+
+The customer pays the first order at your normal checkout, the official WooCommerce Stripe plugin saves their card, and Stripe charges every renewal from then on. Each paid renewal becomes a WooCommerce order, so your reports, emails and stock work as usual.
 
 * Subscription checkbox on simple products and on each variation.
 * Billing period next to the price: daily, weekly, monthly, every 3 months or yearly.

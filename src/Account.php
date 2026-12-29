@@ -229,7 +229,7 @@ class Account {
 			Subscriptions::update( $sub['id'], array( 'cancel_at_period_end' => $cancel ? 'yes' : '' ) );
 			return true;
 		}
-		$stripe_sub = Stripe::request( 'POST', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ), array( 'cancel_at_period_end' => $cancel ? 'true' : 'false' ) );
+		$stripe_sub = Client::request( 'POST', 'subscriptions/' . rawurlencode( $sub['stripe_id'] ), array( 'cancel_at_period_end' => $cancel ? 'true' : 'false' ) );
 		if ( is_wp_error( $stripe_sub ) ) {
 			return $stripe_sub;
 		}
@@ -257,7 +257,7 @@ class Account {
 	 * @return string|\WP_Error
 	 */
 	public static function portal_url( $customer, $return_url ) {
-		$option = Stripe::is_live_mode() ? 'bbss_portal_live' : 'bbss_portal_test';
+		$option = Client::is_live_mode() ? 'bbss_portal_live' : 'bbss_portal_test';
 		$args   = array(
 			'customer'   => $customer,
 			'return_url' => $return_url,
@@ -266,9 +266,9 @@ class Account {
 		if ( $config ) {
 			$args['configuration'] = $config;
 		}
-		$session = Stripe::request( 'POST', 'billing_portal/sessions', $args );
+		$session = Client::request( 'POST', 'billing_portal/sessions', $args );
 		if ( is_wp_error( $session ) && ! $config ) {
-			$created = Stripe::request(
+			$created = Client::request(
 				'POST',
 				'billing_portal/configurations',
 				array(
@@ -283,7 +283,7 @@ class Account {
 			}
 			update_option( $option, $created['id'], false );
 			$args['configuration'] = $created['id'];
-			$session               = Stripe::request( 'POST', 'billing_portal/sessions', $args );
+			$session               = Client::request( 'POST', 'billing_portal/sessions', $args );
 		}
 		return is_wp_error( $session ) ? $session : (string) $session['url'];
 	}

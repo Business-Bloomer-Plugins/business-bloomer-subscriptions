@@ -306,8 +306,8 @@ class Abilities {
 		return array(
 			'renewal_mode'     => Settings::mode(),
 			'grace_days'       => Settings::grace_days(),
-			'stripe_connected' => Stripe::is_configured(),
-			'stripe_mode'      => Stripe::is_live_mode() ? 'live' : 'test',
+			'stripe_connected' => Client::is_configured(),
+			'stripe_mode'      => Client::is_live_mode() ? 'live' : 'test',
 		);
 	}
 

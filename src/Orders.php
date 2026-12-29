@@ -88,7 +88,7 @@ class Orders {
 			$this->note( $order, __( 'it was not paid with Stripe, so there is no saved card to charge.', 'business-bloomer-subscriptions' ) );
 			return;
 		}
-		$intent = Stripe::request( 'GET', 'payment_intents/' . rawurlencode( $intent_id ) );
+		$intent = Client::request( 'GET', 'payment_intents/' . rawurlencode( $intent_id ) );
 		if ( is_wp_error( $intent ) || empty( $intent['customer'] ) || empty( $intent['payment_method'] ) ) {
 			$this->note( $order, is_wp_error( $intent ) ? $intent->get_error_message() : __( 'the payment has no saved card.', 'business-bloomer-subscriptions' ) );
 			return;
@@ -96,7 +96,7 @@ class Orders {
 
 		// The card must sit on the customer to be charged again. Attaching
 		// one that is already attached is harmless.
-		$attached = Stripe::request( 'POST', 'payment_methods/' . rawurlencode( $intent['payment_method'] ) . '/attach', array( 'customer' => $intent['customer'] ) );
+		$attached = Client::request( 'POST', 'payment_methods/' . rawurlencode( $intent['payment_method'] ) . '/attach', array( 'customer' => $intent['customer'] ) );
 		if ( is_wp_error( $attached ) && false === stripos( $attached->get_error_message(), 'already' ) ) {
 			$this->note( $order, $attached->get_error_message() );
 			return;
@@ -121,7 +121,7 @@ class Orders {
 			$this->note( $order, __( 'the product no longer exists.', 'business-bloomer-subscriptions' ) );
 			return;
 		}
-		$stripe_product = Stripe::product_id_for( $product );
+		$stripe_product = Client::product_id_for( $product );
 		if ( is_wp_error( $stripe_product ) ) {
 			$this->note( $order, $stripe_product->get_error_message() );
 			return;
@@ -174,7 +174,7 @@ class Orders {
 		 */
 		$args = (array) apply_filters( 'bbss_stripe_subscription_args', $args, $order, $item );
 
-		$stripe_sub = Stripe::request( 'POST', 'subscriptions', $args, 'bbss-sub-' . $item->get_id() );
+		$stripe_sub = Client::request( 'POST', 'subscriptions', $args, 'bbss-sub-' . $item->get_id() );
 		if ( is_wp_error( $stripe_sub ) ) {
 			$this->note( $order, $stripe_sub->get_error_message() );
 			return;

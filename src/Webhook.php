@@ -18,7 +18,7 @@ class Webhook {
 	 * @return string
 	 */
 	public static function secret_option() {
-		return Stripe::is_live_mode() ? 'bbss_webhook_secret_live' : 'bbss_webhook_secret_test';
+		return Client::is_live_mode() ? 'bbss_webhook_secret_live' : 'bbss_webhook_secret_test';
 	}
 
 	/**
@@ -52,13 +52,13 @@ class Webhook {
 	 * @return true|\WP_Error
 	 */
 	public static function create_endpoint() {
-		$endpoint = Stripe::request(
+		$endpoint = Client::request(
 			'POST',
 			'webhook_endpoints',
 			array(
 				'url'            => self::url(),
 				'enabled_events' => self::EVENTS,
-				'api_version'    => Stripe::API_VERSION,
+				'api_version'    => Client::API_VERSION,
 				'description'    => 'Business Bloomer Subscriptions',
 			)
 		);
@@ -172,14 +172,14 @@ class Webhook {
 		// Read the invoice again in our pinned API version, so payment_intent
 		// and charge are always where we expect them, whatever version the
 		// event was sent in.
-		$invoice = Stripe::request( 'GET', 'invoices/' . rawurlencode( (string) ( $object['id'] ?? '' ) ) );
+		$invoice = Client::request( 'GET', 'invoices/' . rawurlencode( (string) ( $object['id'] ?? '' ) ) );
 		if ( is_wp_error( $invoice ) ) {
 			return;
 		}
 		$object = $invoice;
 
 		// The invoice does not carry the new status and dates; ask Stripe.
-		$stripe_sub = Stripe::request( 'GET', 'subscriptions/' . rawurlencode( $stripe_id ) );
+		$stripe_sub = Client::request( 'GET', 'subscriptions/' . rawurlencode( $stripe_id ) );
 		if ( ! is_wp_error( $stripe_sub ) ) {
 			Subscriptions::sync( $sub['id'], $stripe_sub );
 		}
