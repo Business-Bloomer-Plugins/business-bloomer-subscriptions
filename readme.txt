@@ -16,6 +16,8 @@ Business Bloomer Subscriptions adds subscriptions to WooCommerce Stripe Payment 
 
 The customer pays the first order at your normal checkout, the official WooCommerce Stripe plugin saves their card, and Stripe charges every renewal from then on. Each paid renewal becomes a WooCommerce order, so your reports, emails and stock work as usual.
 
+**Good to know: automatic renewals run on Stripe Billing, which Stripe charges at 0.7% of each automatic renewal, on top of the normal card fee. The first payment and manual renewals have no extra fee. In return, renewals keep running even when your site is down, with Smart Retries, 3D Secure and a Stripe-hosted card update page. See the FAQ for examples.**
+
 * Subscription checkbox on simple products and on each variation.
 * Billing period next to the price: daily, weekly, monthly, every 3 months or yearly.
 * Automatic renewals: Stripe charges the saved card and the plugin creates the paid renewal order.
@@ -49,7 +51,17 @@ Add-ons can build on these hooks. Actions: bbss_loaded, bbss_subscription_starte
 
 Automatic renewals use Stripe subscriptions, part of Stripe Billing. There is nothing to sign up for: Stripe turns it on when the first subscription starts.
 
-Stripe Billing adds 0.7% of each renewal on top of the normal card fee. On a $19 monthly renewal that is about $0.13. The first payment at checkout has no extra fee, and neither do manual renewals, which work with any payment method. Check stripe.com/billing/pricing for the current rate in your country.
+Stripe Billing adds 0.7% of each automatic renewal on top of the normal card fee, which you pay anyway. Some examples:
+
+* First order at checkout, any amount: no extra fee.
+* Manual renewal (pending order + pay link email, any payment method): no extra fee.
+* Automatic renewal of $9.99: about $0.07 extra.
+* Automatic renewal of $19: about $0.13 extra.
+* Automatic renewal of $49: about $0.34 extra.
+* Automatic renewal of $100: $0.70 extra.
+* Automatic renewal of $500: $3.50 extra.
+
+So a $19 monthly subscription costs you about $1.43 a year in Billing fees (11 automatic renewals after the first payment). Check stripe.com/billing/pricing for the current rate in your country.
 
 Why the plugin uses Stripe Billing for automatic renewals:
 
