@@ -18,6 +18,8 @@ The customer pays the first order at your normal checkout, the official WooComme
 
 **Good to know: automatic renewals run on Stripe Billing, which Stripe charges at 0.7% of each automatic renewal, on top of the normal card fee. The first payment and manual renewals have no extra fee. In return, renewals keep running even when your site is down, with Smart Retries, 3D Secure and a Stripe-hosted card update page. See the FAQ for examples.**
 
+= Features =
+
 * Subscription checkbox on simple products and on each variation.
 * Billing period next to the price: daily, weekly, monthly, every 3 months or yearly.
 * Automatic renewals: Stripe charges the saved card and the plugin creates the paid renewal order.
