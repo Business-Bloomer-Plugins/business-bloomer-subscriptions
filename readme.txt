@@ -45,9 +45,23 @@ Add-ons can build on these hooks. Actions: bbss_loaded, bbss_subscription_starte
 
 == Frequently Asked Questions ==
 
-= Do I need Stripe Billing? =
+= Do I need Stripe Billing? Does it cost extra? =
 
-Automatic renewals use Stripe subscriptions, which are part of Stripe Billing. Stripe charges its own fee for them. Manual renewals do not use Stripe Billing and work with any payment method.
+Automatic renewals use Stripe subscriptions, part of Stripe Billing. There is nothing to sign up for: Stripe turns it on when the first subscription starts.
+
+Stripe Billing adds 0.7% of each renewal on top of the normal card fee. On a $19 monthly renewal that is about $0.13. The first payment at checkout has no extra fee, and neither do manual renewals, which work with any payment method. Check stripe.com/billing/pricing for the current rate in your country.
+
+Why the plugin uses Stripe Billing for automatic renewals:
+
+* Stripe charges every renewal on time, even if your website is down, slow or its scheduled tasks stop running.
+* Smart Retries: when a card is declined, Stripe retries it at the moments most likely to work, so you lose fewer renewals.
+* Bank checks such as 3D Secure are handled by Stripe, with a secure page where the customer confirms the payment.
+* Expired or replaced cards are updated automatically by the card networks, where supported.
+* Customers update their card in a secure page hosted by Stripe, so card details never touch your website.
+* You see recurring revenue, churn and upcoming renewals in your Stripe dashboard.
+* Less code runs on your website, so there are fewer ways for a renewal to be missed or charged twice.
+
+For most stores the 0.7% costs less than a paid subscriptions plugin. For example, WooCommerce Subscriptions costs $279 a year, the same as 0.7% of about $40,000 in yearly renewals.
 
 = Does it work with WooPayments? =
 
